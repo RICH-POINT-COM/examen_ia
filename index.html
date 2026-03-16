@@ -80,24 +80,7 @@
         .progress-bg { background: #e2e8f0; height: 10px; border-radius: 5px; overflow: hidden; }
         .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 1s ease-in-out; }
 
-        /* IMPRESSION PDF OPTIMISÉE */
-        @media print {
-            body { visibility: hidden; background: white; }
-            #result-screen { visibility: visible; position: absolute; left: 0; top: 0; width: 100%; height: auto; overflow: visible; display: block !important; padding: 0 !important; background: white; }
-            #result-screen * { visibility: visible; }
-            .no-print, #login-screen, #app-header, #app-footer, #cheat-overlay, #socratic-assistant-container { display: none !important; }
-            
-            .correction-item { 
-                page-break-inside: avoid; 
-                border: 1px solid #ddd; 
-                border-radius: 8px;
-                margin-bottom: 15px; 
-                padding: 15px; 
-                background: #fff;
-            }
-            #ai-coach-container { display: block !important; border: 1px solid #ccc; padding: 15px; page-break-inside: avoid; }
-        }
-        /* === THEME: TECH FUTURISTE (OVERRIDES) === */
+        /* === THEME: TECH FUTURISTE === */
         :root {
             --primary: #00d4ff;
             --primary-strong: #1d9bf0;
@@ -202,10 +185,6 @@
             box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
         }
         .question-card.active { animation: fadeIn 0.35s ease-out; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
         .question-card.active .option {
             animation: optionIn 0.35s ease both;
         }
@@ -269,19 +248,9 @@
         }
         .btn:hover { transform: translateY(-1px); }
         .btn:active { transform: translateY(0); }
-        .btn-prev {
-            background: #e8eef9;
-            color: #0f172a;
-        }
-        .btn-next {
-            background: linear-gradient(135deg, #00d4ff, #3b82f6);
-            color: #001821;
-            box-shadow: 0 10px 24px rgba(0, 212, 255, 0.25);
-        }
-        .btn-finish {
-            background: linear-gradient(135deg, #22c55e, #16a34a);
-            box-shadow: 0 10px 24px rgba(34, 197, 94, 0.25);
-        }
+        .btn-prev { background: #e8eef9; color: #0f172a; }
+        .btn-next { background: linear-gradient(135deg, #00d4ff, #3b82f6); color: #001821; box-shadow: 0 10px 24px rgba(0, 212, 255, 0.25); }
+        .btn-finish { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 10px 24px rgba(34, 197, 94, 0.25); }
 
         .full-screen-overlay { background: rgba(255, 255, 255, 0.9); }
         #login-screen {
@@ -319,35 +288,62 @@
             box-shadow: var(--glow);
         }
 
-        #socratic-assistant-container { gap: 10px; }
-        .ai-label {
-            border: 1px solid rgba(0, 212, 255, 0.4);
-            color: #0b3b4b;
-            background: rgba(255, 255, 255, 0.9);
-        }
-        #socratic-btn {
-            background: linear-gradient(135deg, #00d4ff, #3b82f6);
-            box-shadow: 0 12px 28px rgba(0, 212, 255, 0.35);
-        }
-        .chat-window {
-            border: 1px solid var(--stroke);
-            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.2);
-        }
-        .chat-header {
-            background: linear-gradient(135deg, #00d4ff, #3b82f6);
-            color: #001821;
-        }
-        .msg-ai { background: #ffffff; }
-        .msg-user { background: linear-gradient(135deg, #00d4ff, #3b82f6); color: #001821; }
-
-        .cat-stat-row { margin-bottom: 16px; }
-        .progress-bg { background: rgba(15, 23, 42, 0.08); }
-        .progress-fill { background: linear-gradient(90deg, #00d4ff, #3b82f6); }
-
         .correction-item {
             background: #ffffff;
             border-radius: 12px;
             box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+        }
+
+        /* === IMPRESSION PDF CORRIGÉE (MULTIPLE PAGES) === */
+        @media print {
+            body, html { 
+                height: auto !important; 
+                overflow: visible !important; 
+                visibility: hidden; 
+                background: white; 
+            }
+            .app-container {
+                height: auto !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+            #result-screen { 
+                visibility: visible; 
+                position: relative !important; /* CORRECTION: Relative pour imprimer sur plusieurs pages */
+                left: 0; 
+                top: 0; 
+                width: 100%; 
+                height: auto !important; 
+                overflow: visible !important; 
+                display: block !important; 
+                padding: 0 !important; 
+                background: white; 
+            }
+            #result-screen * { visibility: visible; }
+            .no-print, #login-screen, #app-header, #app-footer, #cheat-overlay, #socratic-assistant-container { display: none !important; }
+            
+            .correction-item { 
+                page-break-inside: avoid;
+                break-inside: avoid; 
+                border: 1px solid #ddd; 
+                border-radius: 8px;
+                margin-bottom: 15px; 
+                padding: 15px; 
+                background: #fff;
+            }
+            #ai-coach-container { 
+                display: block !important; 
+                border: 1px solid #ccc; 
+                padding: 15px; 
+                page-break-inside: avoid; 
+                break-inside: avoid; 
+            }
+            
+            /* Force l'impression des couleurs de fond (borders verts/rouges) */
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
         }
 
         @media (max-width: 1000px) {
@@ -362,9 +358,6 @@
             .q-text { font-size: 1.1rem; }
             .palette-grid { grid-template-columns: repeat(5, 1fr); }
             .header, .footer { padding: 10px 16px; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            * { animation: none !important; transition: none !important; }
         }
     </style>
 </head>
@@ -406,15 +399,15 @@
         <h3>🔒 Consignes</h3>
         <ul>
             <li><strong>Durée :</strong> 20 minutes.</li>
-            <li><strong>Questions :</strong> 20 questions (Sélectionnées aléatoirement parmi 40).</li>
+            <li><strong>Questions :</strong> 20 questions (Sélectionnées aléatoirement).</li>
             <li><strong>Passage :</strong> Note minimale de 10/20.</li>
             <li><strong>Sécurité :</strong> 3 sorties d'écran = Disqualification.</li>
             <li><strong>Tuteur :</strong> Disponible ici, indisponible durant l'examen.</li>
         </ul>
     </div>
-    <div class="input-group"><label>Nom & Prénom</label><input type="text" id="name" placeholder="Ex: Samaritain"></div>
-    <div class="input-group"><label>Établissement</label><input type="text" id="school" placeholder="Ex: KTC-CENTER"></div>
-    <div class="input-group"><label>Filière</label><input type="text" id="major" placeholder="Ex: MRI"></div>
+    <div class="input-group"><label>Nom & Prénom</label><input type="text" id="name" placeholder="Ex: ABOA LOUSE"></div>
+    <div class="input-group"><label>Établissement</label><input type="text" id="school" placeholder="Ex: Localhost Academy"></div>
+    <div class="input-group"><label>Filière</label><input type="text" id="major" placeholder="Ex: Administration réseau et système"></div>
     <button class="btn btn-next" style="width: 100%; max-width: 450px; padding: 15px; font-size: 1.2rem; margin-top: 20px;" onclick="startExam()">LANCER L'EXAMEN</button>
     <p style="color: var(--danger); font-size: 0.9rem; margin-top: 10px;">⚠️ Le Tuteur disparaîtra au lancement.</p>
 </div>
@@ -470,13 +463,13 @@
     <p id="mail-status" style="font-weight:bold; color:var(--primary); text-align:center; width:100%;" class="no-print">Préparation de l'envoi...</p>
     
     <div class="no-print" style="width:100%; text-align:center; margin:20px 0;">
-        <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimer le Rapport PDF</button><br><br>
+        <button class="btn btn-primary" style="background:#0f172a; color:white;" onclick="window.print()">🖨️ Imprimer le Rapport PDF</button><br><br>
         <button id="btn-generate-ai" class="btn" style="background: linear-gradient(135deg, #10b981, #059669); color:white; border:none; padding:12px 20px;" onclick="generateAICoach()">✨ Obtenir l'Analyse du Coach</button>
     </div>
 
     <div id="ai-coach-container" style="display:none; width:100%; max-width:900px; background:#f0fdf4; padding:20px; border-radius:8px; border:2px solid #bbf7d0; margin-bottom:30px;">
-        <div style="font-weight:bold; color:#15803d; font-size:1.3rem; margin-bottom:10px; border-bottom:1px solid #bbf7d0; padding-bottom:5px;">🤖 Recommandations Personnalisées</div>
-        <div id="ai-coach-content" style="line-height:1.6; color:#064e3b;">Chargement...</div>
+        <div style="font-weight:bold; color:#15803d; font-size:1.3rem; margin-bottom:10px; border-bottom:1px solid #bbf7d0; padding-bottom:5px;">🤖 Analyse Globale et Recommandations</div>
+        <div id="ai-coach-content" style="line-height:1.6; color:#064e3b;">Chargement de l'analyse...</div>
     </div>
 
     <h3 style="width:100%; max-width:900px; border-bottom:1px solid #ccc; padding-bottom:10px;">Détail des Réponses et Corrections</h3>
@@ -488,7 +481,7 @@
 const REQUIRED_Q = 20; 
 const PASS_SCORE = 10; 
 const DURATION_MIN = 20; 
-const TEACHER_NAME = "Elvis TCHIMEGNI"; // NOM DE L'ENSEIGNANT
+const TEACHER_NAME = "Elvis TCHIMEGNI"; 
 
 // --- SÉCURITÉ ANTI-REJEU ---
 if (localStorage.getItem("examen_ia_termine") === "true") {
@@ -500,82 +493,54 @@ if (localStorage.getItem("examen_ia_termine") === "true") {
             <p style="color:#666;">Contactez l'enseignant ELVIS TCHIMEGNI.</p>
         </div>
     `;
-    throw new Error("Examen déjà passé !"); // Stoppe l'exécution du reste du script
+    throw new Error("Examen déjà passé !"); 
 }
 
-// On coupe la clé en deux pour tromper le robot de GitHub
 const PART_1 = "gsk_"; 
-const PART_2 = "3c2NtKTExpZrRBxMbyCzWGdyb3FYU9fwh4cBd1bxJRwi35zyuRpJ"; // Mettez ici la fin de la clé (après le gsk_)
+const PART_2 = "3c2NtKTExpZrRBxMbyCzWGdyb3FYU9fwh4cBd1bxJRwi35zyuRpJ"; 
 const API_KEY = PART_1 + PART_2;
 
 const FULL_DB = [
-    // MODULE I – Introduction à l’IA
     { category: "Intro IA", q: "Qu’est-ce que l’intelligence artificielle (IA) ?", options: ["Une machine qui remplace totalement l’humain", "Un programme capable d’imiter certaines capacités humaines", "Un robot humanoïde", "Un logiciel de bureautique"], a: 1, e: "L'IA vise à simuler l'intelligence humaine, pas nécessairement à remplacer l'humain." },
     { category: "Intro IA", q: "L’objectif principal de l’IA est de :", options: ["Supprimer les emplois", "Copier le cerveau humain exactement", "Aider l’humain à accomplir des tâches", "Contrôler les décisions humaines"], a: 2, e: "L'IA est un outil d'assistance et d'automatisation." },
     { category: "Intro IA", q: "Qui est considéré comme le père du terme “Intelligence Artificielle” ?", options: ["Alan Turing", "John McCarthy", "Bill Gates", "Steve Jobs"], a: 1, e: "John McCarthy a inventé le terme lors de la conférence de Dartmouth en 1956." },
     { category: "Intro IA", q: "Alan Turing est surtout connu pour :", options: ["Avoir créé Internet", "Le test de Turing", "Les réseaux sociaux", "Les bases de données"], a: 1, e: "Le test de Turing vise à déterminer si une machine peut faire preuve d'intelligence." },
     { category: "Intro IA", q: "L’IA dite “faible” est :", options: ["Une IA consciente", "Une IA spécialisée dans une tâche précise", "Une IA humaine", "Une IA illégale"], a: 1, e: "La majorité des IA actuelles sont faibles (spécialisées)." },
-    
-    // TRANSFORMATION 1 (Multi): Q6
-    { category: "Intro IA", type: 'multi', count: 2, q: "Quelles sont les capacités d'une IA générative multimodale actuelle ?", options: ["Réparer physiquement des ordinateurs", "Créer du texte", "Générer des images", "Installer un système d'exploitation"], a: [1, 2], e: "Les IA génératives créent du contenu numérique (texte, image, son)." },
-    
-    // TRANSFORMATION 2 (Multi): Q7 (Adaptation)
+    { category: "Intro IA", type: 'multi', count: 2, q: "Quelles sont les capacités d'une IA générative multimodale actuelle ?", options: ["Réparer physiquement des computers", "Créer du texte", "Générer des images", "Installer un système d'exploitation"], a: [1, 2], e: "Les IA génératives créent du contenu numérique (texte, image, son)." },
     { category: "Intro IA", type: 'multi', count: 2, q: "Lesquels sont des exemples d'usage courant de l'IA ?", options: ["Calcul manuel", "Assistant vocal (Siri, Alexa)", "Cahier scolaire", "Recommandations Netflix"], a: [1, 3], e: "Les assistants et les algorithmes de recommandation utilisent l'IA." },
-
     { category: "Intro IA", q: "L’IA est aujourd’hui utilisée :", options: ["Uniquement dans l’informatique", "Uniquement dans la recherche", "Dans presque tous les secteurs professionnels", "Seulement dans les pays développés"], a: 2, e: "Santé, finance, transport, art, etc." },
-
-    // MODULE II – Grands Modèles de Langage
     { category: "LLM", q: "Que signifie LLM ?", options: ["Logiciel Libre Moderne", "Large Language Model", "Langage Local Machine", "Logic Model Learning"], a: 1, e: "Grand Modèle de Langage." },
-    
-    // TRANSFORMATION 3 (Multi): Q10
     { category: "LLM", type: 'multi', count: 2, q: "Avec quoi un LLM travaille-t-il principalement pour traiter l'information ?", options: ["Des tokens (fragments de texte)", "Des câbles réseau physiques", "Des vecteurs mathématiques", "Des cassettes vidéo"], a: [0, 2], e: "Les LLM convertissent les tokens en vecteurs numériques." },
-
     { category: "LLM", q: "Un token est :", options: ["Une image", "Un mot, une partie de mot ou un symbole", "Une phrase complète", "Un fichier audio"], a: 1, e: "C'est l'unité de base de traitement du texte par l'IA." },
     { category: "LLM", q: "ChatGPT est un exemple de :", options: ["Réseau informatique", "Antivirus", "Modèle de langage", "Base de données"], a: 2, e: "C'est une interface pour des modèles comme GPT-3.5 ou GPT-4." },
     { category: "LLM", q: "Les LLM apprennent à partir de :", options: ["Calculs humains", "Grandes quantités de données textuelles", "Réseaux électriques", "Images satellites uniquement"], a: 1, e: "Ils sont entraînés sur des corpus massifs de texte." },
     { category: "LLM", q: "Un LLM comprend réellement le sens des phrases ?", options: ["Oui comme un humain", "Oui avec conscience", "Non, il prédit statistiquement", "Seulement parfois"], a: 2, e: "C'est un perroquet stochastique : il prédit le prochain mot probable." },
     { category: "LLM", q: "Le rôle principal d’un LLM est de :", options: ["Stocker des fichiers", "Prédire le mot suivant", "Surveiller les réseaux", "Créer du matériel"], a: 1, e: "C'est le principe de l'auto-complétion avancée." },
     { category: "LLM", q: "Plus un modèle est grand (paramètres), plus il :", options: ["Est lent sans intérêt", "A moins de données", "Peut produire des réponses riches et nuancées", "Devient humain"], a: 2, e: "Le nombre de paramètres augmente la capacité de raisonnement apparent." },
-
-    // MODULE III – Prompt Engineering
     { category: "Prompting", q: "Qu’est-ce qu’un prompt ?", options: ["Une réponse de l’IA", "Une instruction donnée à l’IA", "Un bug informatique", "Un langage de programmation"], a: 1, e: "C'est la commande textuelle envoyée au modèle." },
     { category: "Prompting", q: "Un bon prompt doit être :", options: ["Vague", "Long sans structure", "Clair et précis", "Secret"], a: 2, e: "La clarté améliore la qualité de la réponse." },
-    
-    // TRANSFORMATION 4 (Multi): Q19 (Inversée pour être positive)
     { category: "Prompting", type: 'multi', count: 3, q: "Quels sont les éléments essentiels dans un bon prompt complet ?", options: ["Le rôle (Persona)", "Le contexte", "La couleur de l'écran", "Les contraintes (Format, Longueur)"], a: [0, 1, 3], e: "Rôle, Contexte, Tâche et Contraintes sont les piliers du prompting." },
-
     { category: "Prompting", q: "Le prompt engineering consiste à :", options: ["Programmer l’IA en binaire", "Réparer l’IA", "Formuler efficacement des instructions", "Installer des serveurs"], a: 2, e: "C'est l'art de parler à l'IA pour obtenir le meilleur résultat." },
     { category: "Prompting", q: "Un prompt avec contraintes permet :", options: ["Moins de précision", "Une réponse mieux contrôlée", "Une IA plus lente", "D’empêcher l’IA de répondre"], a: 1, e: "Les contraintes cadrent la sortie (ex: 'en 3 points')." },
     { category: "Prompting", q: "Exemple de contrainte dans un prompt :", options: ["“Fais ce que tu veux”", "“Réponds vite”", "“Rédige en 200 mots, ton formel”", "“Sois créatif”"], a: 2, e: "C'est une instruction spécifique de format et de ton." },
     { category: "Prompting", q: "Pourquoi tester un prompt est important ?", options: ["Pour perdre du temps", "Pour améliorer les résultats (itérer)", "Pour bloquer l’IA", "Pour supprimer le texte"], a: 1, e: "On affine le prompt en fonction des réponses obtenues." },
     { category: "Prompting", q: "Le prompt doit être adapté :", options: ["À la météo", "À la filière professionnelle et au but visé", "À la machine utilisée", "À la connexion Internet"], a: 1, e: "Le contexte métier est crucial." },
-
-    // MODULE IV – Agents IA
     { category: "Agents", q: "Un agent IA est :", options: ["Un humain", "Une IA avec un objectif et une autonomie", "Un robot physique", "Un simple fichier"], a: 1, e: "Il peut enchaîner des actions pour atteindre un but." },
     { category: "Agents", q: "Différence principale entre chatbot et agent IA :", options: ["Le langage", "L’agent agit de façon autonome (outils, actions)", "Le chatbot est plus intelligent", "Aucun"], a: 1, e: "Le chatbot discute, l'agent agit." },
     { category: "Agents", q: "Un agent IA peut :", options: ["Prendre des décisions selon des règles", "Avoir des émotions", "Être humain", "Tomber malade"], a: 0, e: "Il suit sa programmation ou son prompt système." },
     { category: "Agents", q: "Première étape pour créer un agent IA :", options: ["Lancer l’ordinateur", "Définir l’objectif et le rôle", "Tester l’agent", "Installer Internet"], a: 1, e: "Sans but clair, l'agent est inutile." },
     { category: "Agents", q: "Un agent IA est utile surtout pour :", options: ["Les tâches répétitives et complexes", "Dormir", "Dessiner à la main", "Écrire sans but"], a: 0, e: "Automatisation des processus." },
     { category: "Agents", q: "Un agent IA doit être :", options: ["Sans règles", "Non sécurisé", "Contrôlé et testé", "Caché"], a: 2, e: "Pour éviter les hallucinations ou actions dangereuses." },
-
-    // MODULE V – Éthique de l’IA
     { category: "Éthique", q: "L’éthique de l’IA sert à :", options: ["Rendre l’IA plus rapide", "Encadrer l’utilisation responsable de l’IA", "Supprimer l’IA", "Créer des virus"], a: 1, e: "Éviter les dérives, biais et dangers." },
     { category: "Éthique", q: "Un biais en IA est :", options: ["Une amélioration", "Une erreur systématique ou un préjugé", "Une mise à jour", "Un virus"], a: 1, e: "Provenant souvent des données d'entraînement." },
     { category: "Éthique", q: "Donner ses données bancaires à une IA publique est :", options: ["Recommandé", "Sans danger", "Risqué", "Obligatoire"], a: 2, e: "Les données peuvent être utilisées pour l'entraînement." },
     { category: "Éthique", q: "Le RGPD concerne :", options: ["Les réseaux Wi-Fi", "Les jeux vidéo", "La protection des données personnelles", "Les robots"], a: 2, e: "Règlement Général sur la Protection des Données." },
     { category: "Éthique", q: "L’IA doit être utilisée comme :", options: ["Un remplacement total de l’humain", "Une aide à la décision", "Un juge suprême", "Un chef"], a: 1, e: "L'humain doit rester dans la boucle (Human in the loop)." },
     { category: "Éthique", q: "Une bonne pratique est de :", options: ["Croire toujours l’IA", "Vérifier les informations (Fact-checking)", "Copier sans réfléchir", "Publier sans vérifier"], a: 1, e: "L'IA peut halluciner (inventer des faits)." },
-
-    // MODULE VI – Applications professionnelles
-    // TRANSFORMATION 5 (Multi): Q37
     { category: "Pro", type: 'multi', count: 2, q: "En secrétariat/administration, quelles tâches l'IA peut-elle faciliter ?", options: ["Nettoyer les bureaux", "Rédiger des courriers", "Synthétiser des réunions", "Réparer la machine à café"], a: [1, 2], e: "L'IA excelle dans le traitement de texte et la synthèse." },
-
     { category: "Pro", q: "En community management, l’IA sert à :", options: ["Pirater des comptes", "Analyser les tendances et générer des posts", "Supprimer Internet", "Cacher l’information"], a: 1, e: "Aide à la créativité et à l'analyse d'audience." },
     { category: "Pro", q: "En infographie, l’IA peut :", options: ["Générer des images et vecteurs", "Peindre physiquement", "Imprimer des livres", "Installer Photoshop"], a: 0, e: "Outils comme Midjourney ou DALL-E." },
     { category: "Pro", q: "Le projet final du cours vise à :", options: ["Copier un modèle existant", "Appliquer l’IA à sa filière spécifique", "Supprimer les modules", "Éviter la pratique"], a: 1, e: "Mise en pratique concrète des compétences." },
-
-    // --- NOUVELLES QUESTIONS AJOUTÉES ---
-
     { category: "Intro IA", q: "Quelle différence principale existe entre une IA faible et une IA forte ?", options: ["L’IA faible est consciente, l’IA forte ne l’est pas", "L’IA faible est spécialisée, l’IA forte peut généraliser comme un humain", "L’IA faible utilise moins de données", "Aucune différence"], a: 1, e: "L'IA forte (AGI) aurait une conscience et une intelligence généraliste, contrairement à l'IA faible actuelle." },
     { category: "LLM", q: "Quel rôle jouent les tokens dans les LLM comme ChatGPT ?", options: ["Ils représentent les fichiers audio analysés", "Ils segmentent le texte en unités compréhensibles par l’IA", "Ils stockent les images pour l’entraînement", "Ils codent les logiciels"], a: 1, e: "Les tokens sont des morceaux de mots transformés en vecteurs numériques pour le traitement." },
     { category: "LLM", q: "Pourquoi un LLM peut produire une information incorrecte même s’il semble convaincant ?", options: ["Parce qu’il n’a pas conscience et prédit statistiquement le mot suivant", "Parce qu’il est piraté", "Parce qu’il est trop lent", "Parce qu’il comprend mal les images"], a: 0, e: "C'est le principe du 'perroquet stochastique' : il complète la suite la plus probable, sans vérifier la vérité." },
@@ -586,21 +551,16 @@ const FULL_DB = [
     { category: "Éthique", q: "Pourquoi est-il important que les décisions prises par certaines IA soient explicables ?", options: ["Pour améliorer la vitesse", "Pour pouvoir comprendre et justifier la décision dans des contextes sensibles", "Pour rendre l’IA plus intelligente", "Pour réduire le coût"], a: 1, e: "L'explicabilité (XAI) est cruciale pour la confiance, la justice et la conformité légale." },
     { category: "Éthique", q: "Quel est le risque principal de partager des informations sensibles avec un LLM public ?", options: ["L’IA pourrait les supprimer", "Elles pourraient être utilisées ou stockées sans contrôle", "L’IA ne comprendrait pas", "Il n’y a aucun risque"], a: 1, e: "Les données envoyées peuvent servir à entraîner le modèle et devenir accessibles à d'autres." },
     { category: "Agents", q: "Dans la création d’un agent IA, l’étape de tests consiste à :", options: ["Évaluer si l’agent accomplit correctement ses tâches et respecte les règles", "Ajouter des données personnelles", "Laisser l’agent apprendre seul", "Installer un antivirus"], a: 0, e: "Le test valide que l'agent répond aux attentes sans comportement imprévu (hallucinations)." },
-
-    // --- PERSONNALITÉS DE L'IA ---
-
-    { category: "Personnalités de  IA", q: "Alan Turing est célèbre pour :", options: ["Le test qui mesure si une machine peut imiter l’intelligence humaine", "Avoir inventé le premier robot humanoïde", "La première IA générative", "La création de Python"], a: 0, e: "Le test de Turing (1950) est un concept fondateur de l'IA." },
-    { category: "Personnalités de IA", q: "John McCarthy est reconnu pour :", options: ["Avoir inventé le terme “Intelligence Artificielle”", "Avoir créé ChatGPT", "Avoir conçu les réseaux neuronaux profonds", "Avoir fondé Google"], a: 0, e: "Il a inventé le terme lors de la conférence de Dartmouth en 1956." },
-    { category: "Personnalités de IA", q: "Yann LeCun est connu pour :", options: ["Avoir développé les réseaux de neurones convolutifs (CNN) et la vision par ordinateur", "Avoir créé le GPT", "Avoir fondé OpenAI", "Avoir inventé le test de Turing"], a: 0, e: "Pionnier du Deep Learning, prix Turing et scientifique en chef chez Meta." },
-    { category: "Personnalités de IA", q: "Sam Altman est :", options: ["Un chercheur en neurosciences", "Le PDG d’OpenAI, impliqué dans le développement de ChatGPT", "Le créateur de DALL·E", "Le père de l’IA faible"], a: 1, e: "Figure centrale du lancement de ChatGPT en 2022." },
-    { category: "Personnalités de IA", q: "Mira Murati est célèbre pour :", options: ["Avoir dirigé le développement des modèles GPT chez OpenAI", "Avoir inventé l’algorithme de reconnaissance faciale", "Avoir créé le LLM français CamemBERT", "Avoir développé des robots physiques"], a: 0, e: "En tant que CTO d'OpenAI, elle a supervisé l'ingénierie de ChatGPT et DALL-E." }
+    { category: "Personnalités IA", q: "Alan Turing est célèbre pour :", options: ["Le test qui mesure si une machine peut imiter l’intelligence humaine", "Avoir inventé le premier robot humanoïde", "La première IA générative", "La création de Python"], a: 0, e: "Le test de Turing (1950) est un concept fondateur de l'IA." },
+    { category: "Personnalités IA", q: "John McCarthy est reconnu pour :", options: ["Avoir inventé le terme “Intelligence Artificielle”", "Avoir créé ChatGPT", "Avoir conçu les réseaux neuronaux profonds", "Avoir fondé Google"], a: 0, e: "Il a inventé le terme lors de la conférence de Dartmouth en 1956." },
+    { category: "Personnalités IA", q: "Yann LeCun est connu pour :", options: ["Avoir développé les réseaux de neurones convolutifs (CNN) et la vision par ordinateur", "Avoir créé le GPT", "Avoir fondé OpenAI", "Avoir inventé le test de Turing"], a: 0, e: "Pionnier du Deep Learning, prix Turing et scientifique en chef chez Meta." },
+    { category: "Personnalités IA", q: "Sam Altman est :", options: ["Un chercheur en neurosciences", "Le PDG d’OpenAI, impliqué dans le développement de ChatGPT", "Le créateur de DALL·E", "Le père de l’IA faible"], a: 1, e: "Figure centrale du lancement de ChatGPT en 2022." },
+    { category: "Personnalités IA", q: "Mira Murati est célèbre pour :", options: ["Avoir dirigé le développement des modèles GPT chez OpenAI", "Avoir inventé l’algorithme de reconnaissance faciale", "Avoir créé le LLM français CamemBERT", "Avoir développé des robots physiques"], a: 0, e: "En tant que CTO d'OpenAI, elle a supervisé l'ingénierie de ChatGPT et DALL-E." }
 ];
 
-// --- VARIABLES SYSTEME ---
 let quizQuestions=[], userAnswers=[], timerInterval, timeLeft=DURATION_MIN*60, cheatCount=0, currentScore=0;
 let state={name:"",school:"",major:"",ans:[]}, chatHistoryLog="";
 
-// --- FONCTIONS IA ---
 async function callGroq(prompt, sys) {
     try {
         const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -623,55 +583,42 @@ async function sendChat() {
     chatHistoryLog += `<div style="margin-bottom:10px; border-bottom:1px dashed #ccc;"><strong>Q:</strong> ${t}<br><strong>R:</strong> ${fmt(rep)}</div>`;
 }
 
-// --- NOUVEAU COACH IA PERSONNALISÉ ---
+// --- COACH IA MODIFIÉ POUR ANALYSER TOUTES LES QUESTIONS ---
 async function generateAICoach() {
     const btn=document.getElementById('btn-generate-ai'), div=document.getElementById('ai-coach-content');
-    btn.disabled=true; btn.textContent="🧠 Analyse des erreurs...";
+    btn.disabled=true; btn.textContent="🧠 Analyse détaillée en cours...";
     document.getElementById('ai-coach-container').style.display='block';
 
-    // 1. Analyse des réponses
-    let strongTopics = [];
-    let weakQuestions = [];
+    let allQuestionsEval = [];
 
     quizQuestions.forEach((q,i)=>{
         let u=userAnswers[i], ok=false;
         if(q.type==='multi') { if(u && JSON.stringify(u.sort())===JSON.stringify(q.a.sort())) ok=true; } else { if(u===q.a) ok=true; }
         
-        if(ok) {
-            strongTopics.push(q.category);
-        } else {
-            // On capture la question ratée et l'explication
-            weakQuestions.push({q: q.q, topic: q.category, expl: q.e});
-        }
+        allQuestionsEval.push(`Q${i+1} (${q.category}) : ${ok ? '✅ RÉUSSIE' : '❌ ERREUR'} - Thème: ${q.q}`);
     });
 
-    // Nettoyage des doublons pour les points forts
-    let uniqueStrengths = [...new Set(strongTopics)];
-    
-    // Création du prompt détaillé
     let promptInfo = `
     Je suis l'étudiant ${state.name}. J'ai passé un examen d'initiation à l'IA.
-    Mon score est de ${currentScore}/${REQUIRED_Q}.
+    Mon score final est de ${currentScore}/${REQUIRED_Q}.
     L'enseignant est ${TEACHER_NAME}.
 
-    MES POINTS FORTS (Catégories maîtrisées) : ${uniqueStrengths.join(', ') || "Aucun pour le moment"}.
-
-    MES ERREURS (Questions échouées) :
-    ${weakQuestions.map(w => `- Question: "${w.q}" (Sujet: ${w.topic}). Explication attendue: ${w.expl}`).join('\n')}
+    Voici le résumé de ma performance question par question :
+    ${allQuestionsEval.join('\n')}
 
     TÂCHE :
-    1. Félicite-moi pour les efforts en citant mes points forts.
-    2. Analyse mes erreurs et donne-moi 3 questions de révision très précises (avec leurs réponses courtes) qui sont liées aux erreurs que j'ai commises ci-dessus, pour m'aider à ne plus les faire.
-    3. Sois pédagogique et encourageant.
+    1. Fais une appréciation globale et chaleureuse de mon niveau, en soulignant explicitement les concepts que j'ai bien compris (points forts).
+    2. Analyse ensuite mes erreurs. Donne-moi des explications ou des pistes de révision ciblées uniquement sur les thèmes où j'ai échoué.
+    3. Reste constructif et structuré (utilise des listes ou des puces). Agis comme un coach bienveillant.
     `;
     
-    const rep = await callGroq(promptInfo, `Tu es ${TEACHER_NAME}, un expert en pédagogie IA.`);
+    const rep = await callGroq(promptInfo, `Tu es ${TEACHER_NAME}, un expert en pédagogie IA. Ton but est d'analyser la copie entière de l'étudiant.`);
     div.innerHTML = fmt(rep) + "<br><br><b>📜 Historique Tuteur :</b><br>" + (chatHistoryLog||"<i>Aucune question posée durant l'examen.</i>");
     btn.style.display='none';
 }
+
 function fmt(t) { return t ? t.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>') : ""; }
 
-// --- MOTEUR EXAMEN ---
 function startExam() {
     const n=document.getElementById('name').value, s=document.getElementById('school').value, m=document.getElementById('major').value;
     if(!n||!s||!m) { alert("Champs obligatoires."); return; }
@@ -725,7 +672,6 @@ function genPal() { document.getElementById('palette-grid').innerHTML = quizQues
 function checkFinish(f=false) { if(!f && userAnswers.filter(a=>a===null).length>0) { alert("Il reste des questions vides."); return; } if(!f && !confirm("Envoyer la copie ?")) return; finish(); }
 
 async function finish() {
-   // Marquer l'examen comme terminé définitivement
     localStorage.setItem("examen_ia_termine", "true");
     clearInterval(timerInterval); document.documentElement.requestFullscreen().catch(e=>{});
     document.getElementById('app-header').style.display='none'; document.getElementById('app-content').style.display='none'; document.getElementById('app-footer').style.display='none'; document.getElementById('cheat-overlay').style.display='none';
@@ -760,7 +706,7 @@ async function finish() {
         details += `Q${i+1} [${q.category}]: ${ok?'OK':'ERR'} (Rep: ${uTxt})\n`;
     });
 
-    currentScore = score; // Mise à jour globale pour l'IA
+    currentScore = score;
     let dt = new Date().toLocaleString('fr-FR', {dateStyle:'full', timeStyle:'short'});
     
     document.getElementById('final-score').textContent = `${score}/${REQUIRED_Q}`;
@@ -770,7 +716,7 @@ async function finish() {
     document.getElementById('res-major').textContent = state.major; 
     document.getElementById('res-date').textContent = dt; 
     document.getElementById('res-cheats').textContent = cheatCount;
-    document.getElementById('res-teacher').textContent = TEACHER_NAME; // Affichage Enseignant
+    document.getElementById('res-teacher').textContent = TEACHER_NAME;
 
     let statsHTML=""; for(const [c,d] of Object.entries(catStats)) { let p=Math.round((d.s/d.t)*100); statsHTML+=`<div class="cat-stat-row"><div class="cat-label"><span>${c}</span><span>${p}%</span></div><div class="progress-bg"><div class="progress-fill" style="width:${p}%;background:${p>=80?'green':p>=50?'orange':'red'}"></div></div></div>`; }
     document.getElementById('category-stats-container').innerHTML = statsHTML;
