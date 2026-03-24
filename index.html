@@ -1,734 +1,1836 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Orbitron:wght@500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-    <title>Examen d'initiation à l'IA</title>
-    <style>
-        :root { --primary: #2563eb; --secondary: #64748b; --success: #16a34a; --danger: #dc2626; --warning: #ca8a04; --light: #f1f5f9; --dark: #1e293b; }
-        
-        /* --- LAYOUT --- */
-        html, body { height: 100%; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; background-color: #f8fafc; color: var(--dark); overflow: hidden; }
-        body { -webkit-user-select: none; user-select: none; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Examen d'initiation à l'IA — KTC CENTER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 
-        .app-container { display: flex; flex-direction: column; height: 100vh; max-width: 1400px; margin: 0 auto; background: white; position: relative; }
+  <style>
+    /* ==========================================================
+       EXAMIA — Design System
+       ========================================================== */
 
-        /* HEADER & FOOTER */
-        .header { flex: 0 0 auto; background: var(--dark); color: white; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; height: 60px; font-size: 0.95rem; }
-        .footer { flex: 0 0 auto; padding: 15px 30px; background: white; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; height: 70px; }
-        .timer-badge { background: var(--warning); color: var(--dark); padding: 5px 15px; border-radius: 20px; font-weight: bold; font-family: monospace; font-size: 1.4rem; min-width:80px; text-align:center; }
+    /* ---- 1. DESIGN TOKENS ---- */
+    :root {
+      /* Primary palette */
+      --primary-50:  #eff6ff;
+      --primary-100: #dbeafe;
+      --primary-200: #bfdbfe;
+      --primary-300: #93c5fd;
+      --primary-400: #60a5fa;
+      --primary-500: #3b82f6;
+      --primary-600: #2563eb;
+      --primary-700: #1d4ed8;
 
-        /* CONTENU */
-        .main-content { flex: 1 1 auto; display: flex; overflow: hidden; position: relative; }
-        .quiz-area { flex: 1; padding: 30px; overflow-y: auto; background: white; }
-        .nav-palette { width: 260px; background: #f8fafc; border-left: 1px solid #e2e8f0; padding: 15px; overflow-y: auto; }
-        
-        /* QUESTIONS */
-        .question-card { display: none; }
-        .question-card.active { display: block; animation: fadeIn 0.3s; }
-        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
-        
-        .q-tag { display: inline-block; background: #e2e8f0; color: var(--secondary); padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; margin-bottom: 10px; text-transform: uppercase; }
-        .q-text { font-size: 1.25rem; font-weight: 600; margin-bottom: 20px; color: #334155; line-height: 1.4; }
-        
-        .option { display: flex; align-items: center; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer; margin-bottom: 10px; transition: 0.2s; }
-        .option:hover { background: #f1f5f9; border-color: #cbd5e1; }
-        .option.selected { border-color: var(--primary); background-color: #eff6ff; font-weight: 500; }
-        .marker { width: 20px; height: 20px; border: 2px solid #94a3b8; margin-right: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .marker.radio { border-radius: 50%; } .marker.check { border-radius: 4px; }
-        .option.selected .marker { background: var(--primary); border-color: var(--primary); color: white; }
-        .option.selected .marker::after { content: '✔'; font-size: 12px; }
+      /* Neutrals */
+      --gray-50:  #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-400: #94a3b8;
+      --gray-500: #64748b;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-800: #1e293b;
+      --gray-900: #0f172a;
 
-        /* PALETTE */
-        .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-        .p-btn { padding: 8px 0; border: 1px solid #e2e8f0; background: white; text-align: center; border-radius: 4px; cursor: pointer; font-size: 0.85rem; }
-        .p-btn.active { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); font-weight: bold; }
-        .p-btn.answered { background: var(--primary); color: white; border-color: var(--primary); }
+      /* Semantic */
+      --success-50:  #f0fdf4;
+      --success-500: #22c55e;
+      --success-600: #16a34a;
+      --success-700: #15803d;
+      --error-50:  #fef2f2;
+      --error-500: #ef4444;
+      --error-600: #dc2626;
+      --error-700: #b91c1c;
+      --warning-50:  #fffbeb;
+      --warning-500: #f59e0b;
+      --warning-600: #d97706;
 
-        .btn { padding: 10px 25px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 1rem; }
-        .btn-prev { background: #e2e8f0; color: var(--dark); }
-        .btn-next { background: var(--primary); color: white; }
-        .btn-finish { background: var(--success); color: white; display: none; }
+      /* Typography */
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
 
-        /* OVERLAYS */
-        .full-screen-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 40px; overflow-y: auto; }
-        .input-group { margin-bottom: 20px; text-align: left; width: 100%; max-width: 450px; }
-        .input-group label { display: block; font-weight: bold; margin-bottom: 8px; }
-        .input-group input { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
-        
-        #cheat-overlay { background: rgba(220, 38, 38, 0.98); color: white; justify-content: center; display: none; z-index: 3000; text-align: center; }
+      --text-xs:   0.75rem;
+      --text-sm:   0.875rem;
+      --text-base: 1rem;
+      --text-lg:   1.125rem;
+      --text-xl:   1.25rem;
+      --text-2xl:  1.5rem;
+      --text-3xl:  1.875rem;
+      --text-4xl:  2.25rem;
 
-        /* TUTEUR IA */
-        #socratic-assistant-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
-        .ai-label { background: white; color: var(--primary); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; border: 1px solid #bfdbfe; box-shadow: 0 4px 12px rgba(0,0,0,0.15); animation: bounce 2s infinite; pointer-events: auto; }
-        #socratic-btn { background: var(--primary); color: white; width: 60px; height: 60px; border-radius: 50%; border: none; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4); cursor: pointer; font-size: 1.8rem; pointer-events: auto; transition: transform 0.2s; }
-        #socratic-btn:hover { transform: scale(1.1); }
-        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+      --leading-tight:   1.25;
+      --leading-normal:  1.5;
+      --leading-relaxed: 1.625;
 
-        .chat-window { position: fixed; bottom: 100px; right: 20px; width: 350px; height: 500px; background: white; border-radius: 12px; box-shadow: 0 5px 25px rgba(0,0,0,0.2); display: none; flex-direction: column; z-index: 10000; overflow: hidden; border: 1px solid #e2e8f0; pointer-events: auto; }
-        .chat-header { background: var(--primary); color: white; padding: 15px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
-        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; background: #f8fafc; display: flex; flex-direction: column; gap: 10px; }
-        .msg { padding: 10px 14px; border-radius: 12px; font-size: 0.95rem; max-width: 85%; }
-        .msg-user { background: var(--primary); color: white; align-self: flex-end; }
-        .msg-ai { background: white; border: 1px solid #e2e8f0; align-self: flex-start; }
+      --weight-normal:   400;
+      --weight-medium:   500;
+      --weight-semibold: 600;
+      --weight-bold:     700;
 
-        .cat-stat-row { margin-bottom: 15px; width: 100%; }
-        .cat-label { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9rem; font-weight: 600; }
-        .progress-bg { background: #e2e8f0; height: 10px; border-radius: 5px; overflow: hidden; }
-        .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 1s ease-in-out; }
+      /* Spacing (4px base) */
+      --sp-1:  0.25rem;
+      --sp-2:  0.5rem;
+      --sp-3:  0.75rem;
+      --sp-4:  1rem;
+      --sp-5:  1.25rem;
+      --sp-6:  1.5rem;
+      --sp-8:  2rem;
+      --sp-10: 2.5rem;
+      --sp-12: 3rem;
 
-        /* === THEME: TECH FUTURISTE === */
-        :root {
-            --primary: #00d4ff;
-            --primary-strong: #1d9bf0;
-            --secondary: #6b7a99;
-            --success: #22c55e;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-            --light: #f7fbff;
-            --dark: #0b1020;
-            --ink: #0f172a;
-            --glass: rgba(255, 255, 255, 0.72);
-            --card: #ffffff;
-            --stroke: rgba(15, 23, 42, 0.12);
-            --shadow: 0 18px 44px rgba(8, 20, 40, 0.16);
-            --glow: 0 0 0 1px rgba(0, 212, 255, 0.45), 0 12px 30px rgba(0, 212, 255, 0.22);
-        }
+      /* Borders & Radius */
+      --radius-sm:   6px;
+      --radius-md:   8px;
+      --radius-lg:   12px;
+      --radius-xl:   16px;
+      --radius-full: 9999px;
 
-        html, body {
-            font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
-            background-color: #f6f9ff;
-            color: var(--ink);
-        }
-        body {
-            position: relative;
-            background-image:
-                radial-gradient(1200px 600px at 10% -10%, rgba(0, 212, 255, 0.18), transparent 60%),
-                radial-gradient(900px 500px at 110% 10%, rgba(59, 130, 246, 0.15), transparent 55%),
-                linear-gradient(180deg, #f8fbff 0%, #eef3ff 100%);
-        }
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            background-image:
-                linear-gradient(transparent 95%, rgba(14, 116, 144, 0.08) 95%),
-                linear-gradient(90deg, transparent 95%, rgba(14, 116, 144, 0.08) 95%);
-            background-size: 40px 40px;
-            pointer-events: none;
-            opacity: 0.5;
-            z-index: 0;
-        }
-        ::selection { background: rgba(0, 212, 255, 0.35); }
+      /* Shadows */
+      --shadow-sm:  0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md:  0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+      --shadow-lg:  0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+      --shadow-xl:  0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+      --shadow-glow: 0 0 0 3px rgba(59,130,246,0.15);
 
-        .app-container {
-            background: var(--glass);
-            border: 1px solid var(--stroke);
-            border-radius: 24px;
-            box-shadow: var(--shadow);
-            margin: 18px auto;
-            height: calc(100vh - 36px);
-            backdrop-filter: blur(14px);
-            z-index: 1;
-            overflow: hidden;
-            animation: appIn 0.6s ease-out;
-        }
-        @keyframes appIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+      /* Transitions */
+      --ease-fast: 150ms cubic-bezier(0.4,0,0.2,1);
+      --ease-base: 200ms cubic-bezier(0.4,0,0.2,1);
+      --ease-slow: 300ms cubic-bezier(0.4,0,0.2,1);
+    }
 
-        .header {
-            background: linear-gradient(120deg, #0b1020 0%, #0f1b3d 60%, #0b1020 100%);
-            border-bottom: 1px solid rgba(0, 212, 255, 0.25);
-            font-size: 0.95rem;
-        }
-        .footer {
-            background: rgba(255, 255, 255, 0.75);
-            border-top: 1px solid var(--stroke);
-            backdrop-filter: blur(10px);
-        }
-        .timer-badge {
-            background: linear-gradient(135deg, #00d4ff, #3b82f6);
-            color: #05202a;
-            box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.2), 0 10px 24px rgba(0, 212, 255, 0.25);
-            font-family: 'JetBrains Mono', monospace;
-            letter-spacing: 0.5px;
-            animation: pulseGlow 2.2s ease-in-out infinite;
-        }
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.18), 0 10px 24px rgba(0, 212, 255, 0.22); }
-            50% { box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.3), 0 14px 32px rgba(0, 212, 255, 0.32); }
-        }
+    /* ---- 2. RESET & BASE ---- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        .main-content { gap: 16px; }
-        .quiz-area {
-            padding: 34px;
-            background: rgba(255, 255, 255, 0.75);
-            border-right: 1px solid var(--stroke);
-            backdrop-filter: blur(12px);
-        }
-        .nav-palette {
-            background: rgba(15, 23, 42, 0.04);
-            border-left: 1px solid var(--stroke);
-            backdrop-filter: blur(10px);
-        }
+    html { font-size: 16px; -webkit-text-size-adjust: 100%; }
 
-        .question-card {
-            background: var(--card);
-            border: 1px solid var(--stroke);
-            border-radius: 16px;
-            padding: 22px 24px;
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
-        }
-        .question-card.active { animation: fadeIn 0.35s ease-out; }
-        .question-card.active .option {
-            animation: optionIn 0.35s ease both;
-        }
-        .question-card.active .option:nth-of-type(1) { animation-delay: 0.02s; }
-        .question-card.active .option:nth-of-type(2) { animation-delay: 0.04s; }
-        .question-card.active .option:nth-of-type(3) { animation-delay: 0.06s; }
-        .question-card.active .option:nth-of-type(4) { animation-delay: 0.08s; }
-        @keyframes optionIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      line-height: var(--leading-normal);
+      color: var(--gray-800);
+      background: var(--gray-50);
+      min-height: 100vh;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
 
-        h1, h2, h3 { font-family: 'Orbitron', 'Space Grotesk', sans-serif; letter-spacing: 0.4px; }
-        .q-tag {
-            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(59, 130, 246, 0.15));
-            color: #0b3b4b;
-            border: 1px solid rgba(0, 212, 255, 0.25);
-            letter-spacing: 0.8px;
-        }
-        .q-text { color: #111827; font-size: 1.3rem; }
+    ::selection { background: var(--primary-100); color: var(--primary-700); }
+    button { cursor: pointer; font-family: inherit; }
+    input { font-family: inherit; }
 
-        .option {
-            background: linear-gradient(180deg, #ffffff 0%, #f6f9ff 100%);
-            border: 1px solid var(--stroke);
-            border-radius: 12px;
-            transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-        }
-        .option:hover { transform: translateY(-1px); border-color: rgba(0, 212, 255, 0.35); }
-        .option.selected {
-            border-color: rgba(0, 212, 255, 0.7);
-            background: linear-gradient(180deg, #f0fbff 0%, #e8f6ff 100%);
-            box-shadow: var(--glow);
-        }
-        .marker { border-color: rgba(15, 23, 42, 0.25); }
-        .option.selected .marker {
-            background: linear-gradient(135deg, #00d4ff, #3b82f6);
-            border-color: transparent;
-            color: #001821;
-        }
+    :focus-visible {
+      outline: 2px solid var(--primary-500);
+      outline-offset: 2px;
+    }
 
-        .palette-grid { gap: 8px; }
-        .p-btn {
-            border: 1px solid var(--stroke);
-            border-radius: 10px;
-            transition: transform 0.15s ease, box-shadow 0.2s ease;
-        }
-        .p-btn:hover { transform: translateY(-1px); }
-        .p-btn.active {
-            border-color: rgba(0, 212, 255, 0.6);
-            box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.3);
-        }
-        .p-btn.answered {
-            background: linear-gradient(135deg, #00d4ff, #3b82f6);
-            color: #001821;
-            border-color: transparent;
-        }
+    /* ---- 3. LAYOUT SHELL ---- */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 1400px;
+      margin: 0 auto;
+      background: white;
+      position: relative;
+      overflow: hidden;
+    }
 
-        .btn {
-            border-radius: 10px;
-            transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
-        }
-        .btn:hover { transform: translateY(-1px); }
-        .btn:active { transform: translateY(0); }
-        .btn-prev { background: #e8eef9; color: #0f172a; }
-        .btn-next { background: linear-gradient(135deg, #00d4ff, #3b82f6); color: #001821; box-shadow: 0 10px 24px rgba(0, 212, 255, 0.25); }
-        .btn-finish { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 10px 24px rgba(34, 197, 94, 0.25); }
+    @media (min-width: 1440px) {
+      .app-shell {
+        margin: var(--sp-4) auto;
+        height: calc(100vh - var(--sp-8));
+        border-radius: 20px;
+        border: 1px solid var(--gray-200);
+        box-shadow: var(--shadow-xl);
+      }
+    }
 
-        .full-screen-overlay { background: rgba(255, 255, 255, 0.9); }
-        #login-screen {
-            background:
-                radial-gradient(900px 500px at 15% 0%, rgba(0, 212, 255, 0.16), transparent 60%),
-                linear-gradient(180deg, #f8fbff 0%, #eef3ff 100%);
-        }
-        .info-box {
-            background: rgba(255, 255, 255, 0.8);
-            border: 1px solid var(--stroke);
-            border-radius: 14px;
-            padding: 16px 18px;
-            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
-            width: 100%;
-            max-width: 520px;
-        }
-        .input-group input {
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid var(--stroke);
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-        .input-group input:focus {
-            outline: none;
-            border-color: rgba(0, 212, 255, 0.6);
-            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.2);
-        }
+    /* ---- 4. HEADER ---- */
+    .app-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--sp-6);
+      height: 64px;
+      background: var(--gray-900);
+      color: white;
+      flex-shrink: 0;
+    }
+    .app-header.is-visible { display: flex; }
 
-        #result-screen {
-            background:
-                radial-gradient(900px 500px at 80% -10%, rgba(59, 130, 246, 0.15), transparent 60%),
-                linear-gradient(180deg, #f8fbff 0%, #eef3ff 100%);
-        }
-        #final-score {
-            background: #ffffff;
-            box-shadow: var(--glow);
-        }
+    .header-user {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      font-size: var(--text-sm);
+      color: var(--gray-400);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .header-user strong { color: white; }
 
-        .correction-item {
-            background: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
-        }
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-1);
+      padding: var(--sp-1) var(--sp-3);
+      background: rgba(255,255,255,0.08);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      color: var(--gray-300);
+      white-space: nowrap;
+    }
 
-        /* === IMPRESSION PDF CORRIGÉE (MULTIPLE PAGES) === */
-        @media print {
-            body, html { 
-                height: auto !important; 
-                overflow: visible !important; 
-                visibility: hidden; 
-                background: white; 
-            }
-            .app-container {
-                height: auto !important;
-                overflow: visible !important;
-                display: block !important;
-            }
-            #result-screen { 
-                visibility: visible; 
-                position: relative !important; /* CORRECTION: Relative pour imprimer sur plusieurs pages */
-                left: 0; 
-                top: 0; 
-                width: 100%; 
-                height: auto !important; 
-                overflow: visible !important; 
-                display: block !important; 
-                padding: 0 !important; 
-                background: white; 
-            }
-            #result-screen * { visibility: visible; }
-            .no-print, #login-screen, #app-header, #app-footer, #cheat-overlay, #socratic-assistant-container { display: none !important; }
-            
-            .correction-item { 
-                page-break-inside: avoid;
-                break-inside: avoid; 
-                border: 1px solid #ddd; 
-                border-radius: 8px;
-                margin-bottom: 15px; 
-                padding: 15px; 
-                background: #fff;
-            }
-            #ai-coach-container { 
-                display: block !important; 
-                border: 1px solid #ccc; 
-                padding: 15px; 
-                page-break-inside: avoid; 
-                break-inside: avoid; 
-            }
-            
-            /* Force l'impression des couleurs de fond (borders verts/rouges) */
-            * {
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-        }
+    .timer {
+      font-family: var(--font-mono);
+      font-size: var(--text-xl);
+      font-weight: var(--weight-bold);
+      color: white;
+      background: var(--primary-600);
+      padding: var(--sp-2) var(--sp-4);
+      border-radius: var(--radius-full);
+      min-width: 100px;
+      text-align: center;
+      letter-spacing: 1px;
+      transition: background var(--ease-base), box-shadow var(--ease-base);
+      flex-shrink: 0;
+    }
+    .timer.is-urgent {
+      background: var(--error-600);
+      animation: pulse-urgent 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse-urgent {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.4); }
+      50%      { box-shadow: 0 0 0 8px rgba(220,38,38,0); }
+    }
 
-        @media (max-width: 1000px) {
-            .app-container { margin: 0; height: 100vh; border-radius: 0; }
-            .main-content { flex-direction: column; }
-            .nav-palette { width: 100%; border-left: none; border-top: 1px solid var(--stroke); }
-            .palette-grid { grid-template-columns: repeat(10, 1fr); }
-            .footer { height: auto; gap: 12px; flex-wrap: wrap; }
-        }
-        @media (max-width: 640px) {
-            .quiz-area { padding: 20px; }
-            .q-text { font-size: 1.1rem; }
-            .palette-grid { grid-template-columns: repeat(5, 1fr); }
-            .header, .footer { padding: 10px 16px; }
-        }
-    </style>
+    /* ---- 5. MAIN CONTENT ---- */
+    .main-layout {
+      display: none;
+      flex: 1;
+      overflow: hidden;
+    }
+    .main-layout.is-visible { display: flex; }
+
+    .quiz-panel {
+      flex: 1;
+      padding: var(--sp-8);
+      overflow-y: auto;
+    }
+
+    .nav-panel {
+      width: 260px;
+      padding: var(--sp-5);
+      background: var(--gray-50);
+      border-left: 1px solid var(--gray-200);
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .nav-title {
+      font-size: var(--text-xs);
+      font-weight: var(--weight-semibold);
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--sp-3);
+    }
+
+    /* Progress indicator in nav */
+    .progress-strip {
+      height: 4px;
+      background: var(--gray-200);
+      border-radius: var(--radius-full);
+      margin-bottom: var(--sp-2);
+      overflow: hidden;
+    }
+    .progress-strip__fill {
+      height: 100%;
+      background: var(--primary-500);
+      border-radius: var(--radius-full);
+      width: 0%;
+      transition: width var(--ease-slow);
+    }
+
+    .progress-label {
+      font-size: var(--text-xs);
+      color: var(--gray-400);
+      text-align: center;
+      margin-bottom: var(--sp-4);
+    }
+
+    /* Palette grid */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: var(--sp-2);
+    }
+
+    .palette-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      background: white;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      font-weight: var(--weight-medium);
+      color: var(--gray-600);
+      transition: all var(--ease-fast);
+    }
+    .palette-btn:hover { border-color: var(--gray-300); background: var(--gray-100); }
+    .palette-btn.is-active {
+      border-color: var(--primary-500);
+      color: var(--primary-600);
+      box-shadow: var(--shadow-glow);
+      font-weight: var(--weight-bold);
+    }
+    .palette-btn.is-answered {
+      background: var(--primary-500);
+      color: white;
+      border-color: var(--primary-500);
+    }
+    .palette-btn.is-answered.is-active { box-shadow: var(--shadow-glow); }
+
+    /* ---- 6. QUESTION CARD ---- */
+    .question-card { display: none; }
+    .question-card.is-active {
+      display: block;
+      animation: slide-up 0.3s ease-out;
+    }
+    @keyframes slide-up {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .question-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--sp-1) var(--sp-3);
+      background: var(--primary-50);
+      color: var(--primary-600);
+      border: 1px solid var(--primary-200);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-semibold);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--sp-4);
+    }
+
+    .question-text {
+      font-size: var(--text-xl);
+      font-weight: var(--weight-semibold);
+      color: var(--gray-900);
+      line-height: var(--leading-tight);
+      margin-bottom: var(--sp-2);
+    }
+
+    .question-hint {
+      font-size: var(--text-sm);
+      color: var(--gray-400);
+      margin-bottom: var(--sp-6);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-4);
+      padding: var(--sp-4) var(--sp-5);
+      background: white;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      font-size: var(--text-base);
+      color: var(--gray-700);
+      transition: all var(--ease-fast);
+      cursor: pointer;
+    }
+    .option:hover { background: var(--gray-50); border-color: var(--gray-300); }
+    .option.is-selected {
+      background: var(--primary-50);
+      border-color: var(--primary-500);
+      color: var(--primary-700);
+      font-weight: var(--weight-medium);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .option-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--gray-300);
+      flex-shrink: 0;
+      transition: all var(--ease-fast);
+    }
+    .option-marker--radio { border-radius: var(--radius-full); }
+    .option-marker--check { border-radius: 4px; }
+
+    .option.is-selected .option-marker {
+      background: var(--primary-500);
+      border-color: var(--primary-500);
+    }
+    .option.is-selected .option-marker--radio::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: white;
+      border-radius: var(--radius-full);
+      display: block;
+    }
+    .option.is-selected .option-marker--check::after {
+      content: '';
+      width: 12px;
+      height: 12px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+      background-size: contain;
+      background-repeat: no-repeat;
+      display: block;
+    }
+
+    .option-letter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      background: var(--gray-100);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-bold);
+      color: var(--gray-500);
+      flex-shrink: 0;
+      transition: all var(--ease-fast);
+    }
+    .option.is-selected .option-letter {
+      background: var(--primary-100);
+      color: var(--primary-600);
+    }
+
+    /* ---- 7. FOOTER ---- */
+    .app-footer {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sp-4) var(--sp-6);
+      height: 72px;
+      background: white;
+      border-top: 1px solid var(--gray-200);
+      flex-shrink: 0;
+    }
+    .app-footer.is-visible { display: flex; }
+
+    .footer-indicator {
+      font-size: var(--text-sm);
+      font-weight: var(--weight-semibold);
+      color: var(--gray-500);
+    }
+
+    .footer-actions { display: flex; gap: var(--sp-3); }
+
+    /* ---- 8. BUTTONS ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-2);
+      padding: var(--sp-3) var(--sp-6);
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      font-weight: var(--weight-semibold);
+      transition: all var(--ease-fast);
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn--primary { background: var(--primary-600); color: white; }
+    .btn--primary:hover:not(:disabled) { background: var(--primary-700); box-shadow: var(--shadow-md); }
+
+    .btn--secondary { background: var(--gray-100); color: var(--gray-700); }
+    .btn--secondary:hover:not(:disabled) { background: var(--gray-200); }
+
+    .btn--success { background: var(--success-600); color: white; }
+    .btn--success:hover:not(:disabled) { background: var(--success-700); }
+
+    .btn--danger { background: var(--error-600); color: white; }
+
+    .btn--dark { background: var(--gray-900); color: white; }
+    .btn--dark:hover:not(:disabled) { background: var(--gray-800); }
+
+    .btn--lg {
+      padding: var(--sp-4) var(--sp-8);
+      font-size: var(--text-base);
+      border-radius: var(--radius-lg);
+    }
+
+    .btn--hidden { display: none; }
+
+    /* ---- 9. FORM INPUTS ---- */
+    .form-group {
+      margin-bottom: var(--sp-5);
+      width: 100%;
+      max-width: 480px;
+    }
+    .form-label {
+      display: block;
+      font-size: var(--text-sm);
+      font-weight: var(--weight-semibold);
+      color: var(--gray-700);
+      margin-bottom: var(--sp-2);
+    }
+    .form-input {
+      width: 100%;
+      padding: var(--sp-3) var(--sp-4);
+      background: white;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      font-size: var(--text-base);
+      color: var(--gray-800);
+      transition: border-color var(--ease-fast), box-shadow var(--ease-fast);
+    }
+    .form-input::placeholder { color: var(--gray-400); }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary-500);
+      box-shadow: var(--shadow-glow);
+    }
+    .form-group.has-error .form-input {
+      border-color: var(--error-500);
+      box-shadow: 0 0 0 3px rgba(239,68,68,0.15);
+    }
+    .form-error {
+      display: none;
+      font-size: var(--text-xs);
+      color: var(--error-600);
+      margin-top: var(--sp-1);
+    }
+    .form-group.has-error .form-error { display: block; }
+
+    /* ---- 10. OVERLAY SCREENS ---- */
+    .screen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+      background: white;
+    }
+
+    /* Login screen */
+    .login-screen {
+      padding: var(--sp-10) var(--sp-6);
+      background: linear-gradient(180deg, var(--gray-50) 0%, white 50%);
+    }
+
+    .login-logo {
+      width: 56px;
+      height: 56px;
+      background: var(--primary-600);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-2xl);
+      margin-bottom: var(--sp-6);
+      box-shadow: var(--shadow-lg);
+      color: white;
+    }
+
+    .login-title {
+      font-size: var(--text-3xl);
+      font-weight: var(--weight-bold);
+      color: var(--gray-900);
+      text-align: center;
+      margin-bottom: var(--sp-2);
+    }
+
+    .login-subtitle {
+      font-size: var(--text-base);
+      color: var(--gray-500);
+      text-align: center;
+      margin-bottom: var(--sp-1);
+    }
+
+    .login-teacher {
+      font-size: var(--text-sm);
+      color: var(--gray-600);
+      font-weight: var(--weight-semibold);
+      text-align: center;
+      margin-bottom: var(--sp-8);
+    }
+
+    .info-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: var(--sp-5) var(--sp-6);
+      margin-bottom: var(--sp-8);
+    }
+    .info-card__title {
+      font-size: var(--text-sm);
+      font-weight: var(--weight-bold);
+      color: var(--gray-800);
+      margin-bottom: var(--sp-3);
+    }
+    .info-card__list {
+      list-style: none;
+    }
+    .info-card__list li {
+      position: relative;
+      padding-left: var(--sp-5);
+      margin-bottom: var(--sp-2);
+      font-size: var(--text-sm);
+      color: var(--gray-600);
+      line-height: var(--leading-relaxed);
+    }
+    .info-card__list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      background: var(--primary-400);
+      border-radius: var(--radius-full);
+    }
+
+    .login-warning {
+      font-size: var(--text-xs);
+      color: var(--error-600);
+      text-align: center;
+      margin-top: var(--sp-4);
+    }
+
+    /* Cheat overlay */
+    .cheat-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: rgba(15,23,42,0.95);
+      backdrop-filter: blur(8px);
+      color: white;
+      padding: var(--sp-8);
+    }
+    .cheat-overlay.is-visible { display: flex; }
+
+    .cheat-icon { font-size: 3rem; margin-bottom: var(--sp-4); }
+    .cheat-title { font-size: var(--text-2xl); font-weight: var(--weight-bold); margin-bottom: var(--sp-2); }
+    .cheat-text { font-size: var(--text-base); color: var(--gray-300); margin-bottom: var(--sp-2); }
+    .cheat-count {
+      font-family: var(--font-mono);
+      font-size: var(--text-lg);
+      color: var(--error-500);
+      font-weight: var(--weight-bold);
+      margin-bottom: var(--sp-6);
+    }
+
+    /* ---- 11. RESULT SCREEN ---- */
+    .result-screen {
+      display: none;
+      padding: var(--sp-8) var(--sp-6);
+      background: var(--gray-50);
+      align-items: center;
+    }
+    .result-screen.is-visible { display: flex; }
+
+    .result-header {
+      width: 100%;
+      max-width: 900px;
+      border-bottom: 2px solid var(--gray-200);
+      padding-bottom: var(--sp-5);
+      margin-bottom: var(--sp-6);
+    }
+    .result-header__title { font-size: var(--text-2xl); font-weight: var(--weight-bold); color: var(--gray-900); }
+    .result-header__sub { font-size: var(--text-sm); color: var(--gray-500); margin-top: var(--sp-1); }
+
+    .result-info {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--sp-6);
+      width: 100%;
+      max-width: 900px;
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: var(--sp-5) var(--sp-6);
+      margin-bottom: var(--sp-8);
+    }
+    .result-info p { margin: var(--sp-1) 0; font-size: var(--text-sm); color: var(--gray-600); }
+    .result-info strong { color: var(--gray-800); }
+
+    .score-display {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: var(--sp-8);
+    }
+    .score-circle {
+      width: 140px;
+      height: 140px;
+      border-radius: var(--radius-full);
+      border: 6px solid var(--primary-500);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: var(--text-4xl);
+      font-weight: var(--weight-bold);
+      color: var(--primary-600);
+      background: white;
+      box-shadow: var(--shadow-lg);
+    }
+    .score-circle.is-fail { border-color: var(--error-500); color: var(--error-600); }
+
+    .score-verdict { font-size: var(--text-2xl); font-weight: var(--weight-bold); margin-top: var(--sp-4); }
+    .score-verdict--pass { color: var(--success-600); }
+    .score-verdict--fail { color: var(--error-600); }
+
+    /* Category stats */
+    .stats-grid {
+      width: 100%;
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-4);
+      margin-bottom: var(--sp-8);
+    }
+    .stat-card {
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: var(--sp-4) var(--sp-5);
+    }
+    .stat-card__header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-2); }
+    .stat-card__label { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--gray-700); }
+    .stat-card__pct { font-family: var(--font-mono); font-size: var(--text-sm); font-weight: var(--weight-bold); }
+    .stat-bar { height: 6px; background: var(--gray-100); border-radius: var(--radius-full); overflow: hidden; }
+    .stat-bar__fill { height: 100%; border-radius: var(--radius-full); transition: width 0.8s ease-out; }
+
+    /* Correction items */
+    .corrections-title {
+      width: 100%;
+      max-width: 900px;
+      font-size: var(--text-lg);
+      font-weight: var(--weight-bold);
+      color: var(--gray-800);
+      border-bottom: 1px solid var(--gray-200);
+      padding-bottom: var(--sp-3);
+      margin-bottom: var(--sp-5);
+    }
+    .correction-item {
+      width: 100%;
+      max-width: 900px;
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: var(--sp-5) var(--sp-6);
+      margin-bottom: var(--sp-4);
+      border-left: 4px solid transparent;
+    }
+    .correction-item--correct { border-left-color: var(--success-500); }
+    .correction-item--wrong   { border-left-color: var(--error-500); }
+
+    .correction-item__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--sp-3);
+    }
+    .correction-item__num { font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--gray-700); }
+
+    .correction-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-1);
+      padding: var(--sp-1) var(--sp-3);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-bold);
+    }
+    .correction-badge--correct { background: var(--success-50); color: var(--success-700); }
+    .correction-badge--wrong   { background: var(--error-50); color: var(--error-700); }
+
+    .correction-item__question {
+      font-size: var(--text-base);
+      color: var(--gray-800);
+      margin-bottom: var(--sp-4);
+      line-height: var(--leading-relaxed);
+    }
+    .correction-answers {
+      background: var(--gray-50);
+      border-radius: var(--radius-md);
+      padding: var(--sp-3) var(--sp-4);
+      margin-bottom: var(--sp-3);
+      font-size: var(--text-sm);
+    }
+    .correction-answers p { margin-bottom: var(--sp-1); color: var(--gray-600); }
+    .correction-answers strong { color: var(--gray-800); }
+
+    .correction-explanation {
+      background: var(--primary-50);
+      border-left: 3px solid var(--primary-400);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: var(--sp-3) var(--sp-4);
+      font-size: var(--text-sm);
+      color: var(--primary-700);
+      line-height: var(--leading-relaxed);
+    }
+
+    .result-actions {
+      display: flex;
+      gap: var(--sp-3);
+      margin: var(--sp-6) 0;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* AI Coach card */
+    .ai-coach {
+      display: none;
+      width: 100%;
+      max-width: 900px;
+      background: var(--success-50);
+      border: 1px solid var(--success-500);
+      border-radius: var(--radius-lg);
+      padding: var(--sp-6);
+      margin-bottom: var(--sp-8);
+    }
+    .ai-coach.is-visible { display: block; }
+    .ai-coach__title {
+      font-size: var(--text-lg);
+      font-weight: var(--weight-bold);
+      color: var(--success-700);
+      margin-bottom: var(--sp-4);
+      padding-bottom: var(--sp-3);
+      border-bottom: 1px solid rgba(34,197,94,0.2);
+    }
+    .ai-coach__content {
+      font-size: var(--text-sm);
+      line-height: var(--leading-relaxed);
+      color: var(--gray-700);
+    }
+
+    .mail-status {
+      font-size: var(--text-sm);
+      font-weight: var(--weight-semibold);
+      text-align: center;
+      width: 100%;
+      margin-bottom: var(--sp-4);
+    }
+
+    /* ---- 12. CHATBOT ---- */
+    .tutor-container {
+      position: fixed;
+      bottom: var(--sp-5);
+      right: var(--sp-5);
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--sp-2);
+    }
+    .tutor-label {
+      background: white;
+      color: var(--primary-600);
+      padding: var(--sp-1) var(--sp-3);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-bold);
+      border: 1px solid var(--primary-200);
+      box-shadow: var(--shadow-md);
+      animation: float-y 3s ease-in-out infinite;
+    }
+    @keyframes float-y {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-4px); }
+    }
+
+    .tutor-toggle {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-full);
+      border: none;
+      background: var(--primary-600);
+      color: white;
+      font-size: var(--text-2xl);
+      box-shadow: var(--shadow-lg);
+      transition: transform var(--ease-fast), box-shadow var(--ease-fast);
+    }
+    .tutor-toggle:hover { transform: scale(1.05); box-shadow: var(--shadow-xl); }
+
+    .chat-window {
+      position: fixed;
+      bottom: 100px;
+      right: var(--sp-5);
+      width: 360px;
+      height: 480px;
+      background: white;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      border: 1px solid var(--gray-200);
+      display: none;
+      flex-direction: column;
+      z-index: 151;
+      overflow: hidden;
+    }
+    .chat-window.is-visible { display: flex; }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sp-4) var(--sp-5);
+      background: var(--primary-600);
+      color: white;
+    }
+    .chat-header__title { font-size: var(--text-sm); font-weight: var(--weight-bold); }
+    .chat-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: var(--text-lg);
+      cursor: pointer;
+      opacity: 0.8;
+    }
+    .chat-close:hover { opacity: 1; }
+
+    .chat-messages {
+      flex: 1;
+      padding: var(--sp-4);
+      overflow-y: auto;
+      background: var(--gray-50);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+    }
+    .chat-msg {
+      padding: var(--sp-3) var(--sp-4);
+      border-radius: var(--radius-lg);
+      font-size: var(--text-sm);
+      max-width: 85%;
+      line-height: var(--leading-relaxed);
+      word-break: break-word;
+    }
+    .chat-msg--user {
+      background: var(--primary-600);
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-msg--ai {
+      background: white;
+      border: 1px solid var(--gray-200);
+      color: var(--gray-700);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-input-area {
+      display: flex;
+      gap: var(--sp-2);
+      padding: var(--sp-3);
+      border-top: 1px solid var(--gray-200);
+    }
+    .chat-input {
+      flex: 1;
+      padding: var(--sp-2) var(--sp-3);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      outline: none;
+    }
+    .chat-input:focus { border-color: var(--primary-400); }
+
+    .chat-send {
+      background: var(--primary-600);
+      color: white;
+      border: none;
+      padding: var(--sp-2) var(--sp-3);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+    }
+    .chat-send:hover { background: var(--primary-700); }
+
+    /* ---- 13. BLOCKED SCREEN ---- */
+    .blocked-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+      padding: var(--sp-8);
+    }
+    .blocked-screen__icon { font-size: 4rem; margin-bottom: var(--sp-4); }
+    .blocked-screen__title { font-size: var(--text-2xl); font-weight: var(--weight-bold); color: var(--error-600); margin-bottom: var(--sp-3); }
+    .blocked-screen__text { font-size: var(--text-base); color: var(--gray-500); }
+
+    /* ---- 14. RESPONSIVE ---- */
+    @media (max-width: 1024px) {
+      .main-layout.is-visible { flex-direction: column; }
+      .nav-panel {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--gray-200);
+        max-height: 130px;
+        padding: var(--sp-3) var(--sp-4);
+      }
+      .palette-grid { grid-template-columns: repeat(10, 1fr); }
+      .nav-title { display: none; }
+      .progress-strip { margin-bottom: var(--sp-2); }
+      .progress-label { margin-bottom: var(--sp-2); }
+      .result-info { flex-direction: column; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .quiz-panel { padding: var(--sp-5); }
+      .question-text { font-size: var(--text-lg); }
+      .option { padding: var(--sp-3) var(--sp-4); }
+      .palette-grid { grid-template-columns: repeat(5, 1fr); }
+      .app-header { padding: 0 var(--sp-4); height: 56px; }
+      .header-badge { display: none; }
+      .header-user { font-size: var(--text-xs); }
+      .app-footer {
+        padding: var(--sp-3) var(--sp-4);
+        height: auto;
+        gap: var(--sp-2);
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .footer-indicator { order: -1; width: 100%; text-align: center; }
+      .chat-window {
+        width: calc(100vw - var(--sp-8));
+        right: var(--sp-4);
+        bottom: 80px;
+        height: 400px;
+      }
+      .login-title { font-size: var(--text-2xl); }
+      .login-screen { padding: var(--sp-6) var(--sp-4); }
+    }
+
+    /* ---- 15. PRINT ---- */
+    @media print {
+      html, body { height: auto !important; overflow: visible !important; background: white; }
+      .app-shell { height: auto !important; overflow: visible !important; display: block !important; }
+      .result-screen.is-visible {
+        position: relative !important;
+        left: 0; top: 0;
+        width: 100%;
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+        padding: 0 var(--sp-4) !important;
+        background: white;
+      }
+      .no-print, .login-screen, .app-header, .app-footer, .cheat-overlay, .tutor-container { display: none !important; }
+      .correction-item { page-break-inside: avoid; break-inside: avoid; }
+      .ai-coach { display: block !important; page-break-inside: avoid; break-inside: avoid; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
 </head>
+
 <body oncontextmenu="return false;">
 
-<script>
-    // window.onbeforeunload = function() {
-    //     return "Êtes-vous sûr de vouloir quitter ? Votre progression sera perdue.";
-    // };
-</script>
+  <!-- ===================== CHEAT OVERLAY ===================== -->
+  <div class="cheat-overlay" id="cheat-overlay" role="alertdialog" aria-label="Alerte de sécurité">
+    <div class="cheat-icon" aria-hidden="true">&#9888;&#65039;</div>
+    <h1 class="cheat-title">Alerte de sécurité</h1>
+    <p class="cheat-text">Sortie d'écran ou changement d'onglet détecté.</p>
+    <p class="cheat-count">Avertissement : <span id="warn-count">0</span> / 3</p>
+    <button class="btn btn--primary btn--lg" onclick="Exam.closeCheat()">Revenir à l'examen</button>
+  </div>
 
-<div id="cheat-overlay" class="full-screen-overlay">
-    <div style="font-size: 4rem;">⚠️</div>
-    <h1>ALERTE SÉCURITÉ</h1>
-    <p style="font-size: 1.2rem;">Action interdite détectée (Sortie d'écran / Changement onglet).</p>
-    <p>Avertissement : <span id="warn-count">0</span>/3</p>
-    <button class="btn" style="background: white; color: var(--danger); margin-top: 20px;" onclick="closeCheat()">Revenir à l'examen</button>
-</div>
+  <!-- ===================== AI TUTOR ===================== -->
+  <div class="tutor-container" id="tutor-container">
+    <span class="tutor-label">Tuteur IA</span>
+    <button class="tutor-toggle" onclick="Tutor.toggle()" aria-label="Ouvrir le tuteur IA">&#128172;</button>
+    <div class="chat-window" id="chat-window" role="dialog" aria-label="Tuteur IA">
+      <div class="chat-header">
+        <span class="chat-header__title">Tuteur IA</span>
+        <button class="chat-close" onclick="Tutor.toggle()" aria-label="Fermer">&#10005;</button>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <div class="chat-msg chat-msg--ai">Bonjour ! Je suis ton Tuteur en Intelligence Artificielle. Pose-moi tes questions avant le début de l'examen.</div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" class="chat-input" id="chat-input" placeholder="Pose une question sur l'IA..." aria-label="Votre question" onkeypress="if(event.key==='Enter') Tutor.send()">
+        <button class="chat-send" onclick="Tutor.send()" aria-label="Envoyer">&#10148;</button>
+      </div>
+    </div>
+  </div>
 
-<div id="socratic-assistant-container">
-    <span class="ai-label">🤖 Tuteur IA</span>
-    <button id="socratic-btn" onclick="toggleChat()">💬</button>
-    <div class="chat-window" id="chat-window">
-        <div class="chat-header"><span>🎓 Tuteur IA</span><span style="cursor:pointer;" onclick="toggleChat()">✖</span></div>
-        <div class="chat-messages" id="chat-messages"><div class="msg msg-ai">Bonjour. Je suis ton Tuteur en IA. Pose ta question sur l'intelligence artificielle, je te réponds. Je disparaîtrai au lancement.</div></div>
-        <div style="padding:10px; display:flex; gap:10px; border-top:1px solid #eee;">
-            <input type="text" id="chat-input" style="flex:1; padding:8px; border:1px solid #ccc; border-radius:4px;" placeholder="Question sur l'IA..." onkeypress="if(event.key==='Enter') sendChat()">
-            <button onclick="sendChat()" style="background:var(--primary); color:white; border:none; padding:8px 12px; border-radius:4px;">➤</button>
-        </div>
-    </div>
-</div>
+  <!-- ===================== LOGIN SCREEN ===================== -->
+  <div class="screen-overlay login-screen" id="login-screen">
+    <div class="login-logo" aria-hidden="true">&#129302;</div>
+    <h1 class="login-title">Session normale - Mars 2026</h1>
+    <p class="login-subtitle">Initiation à l'Intelligence Artificielle</p>
+    <p class="login-teacher">Enseignant : Elvis TCHIMEGNI</p>
 
-<div id="login-screen" class="full-screen-overlay">
-    <div style="margin-top: 50px;"></div> 
-    <h1 style="color: var(--primary);">Examen d'initiation à l'IA</h1>
-    <p style="font-size: 1.1rem; color: #666;">Introduction à l'Intelligence Artificielle</p>
-     <p style="font-size: 1.1rem; color: #666;"><strong>Enseignant: Elvis TCHIMEGNI</strong></p>
-    <div class="info-box">
-        <h3>🔒 Consignes</h3>
-        <ul>
-            <li><strong>Durée :</strong> 20 minutes.</li>
-            <li><strong>Questions :</strong> 20 questions (Sélectionnées aléatoirement).</li>
-            <li><strong>Passage :</strong> Note minimale de 10/20.</li>
-            <li><strong>Sécurité :</strong> 3 sorties d'écran = Disqualification.</li>
-            <li><strong>Tuteur :</strong> Disponible ici, indisponible durant l'examen.</li>
-        </ul>
-    </div>
-    <div class="input-group"><label>Nom & Prénom</label><input type="text" id="name" placeholder="Ex: ABOA LOUSE"></div>
-    <div class="input-group"><label>Établissement</label><input type="text" id="school" placeholder="Ex: Localhost Academy"></div>
-    <div class="input-group"><label>Filière</label><input type="text" id="major" placeholder="Ex: Administration réseau et système"></div>
-    <button class="btn btn-next" style="width: 100%; max-width: 450px; padding: 15px; font-size: 1.2rem; margin-top: 20px;" onclick="startExam()">LANCER L'EXAMEN</button>
-    <p style="color: var(--danger); font-size: 0.9rem; margin-top: 10px;">⚠️ Le Tuteur disparaîtra au lancement.</p>
-</div>
-
-<div class="app-container">
-    <div class="header" id="app-header" style="display:none;">
-        <div class="user-info-bar" id="user-display"></div>
-        <div class="timer-badge" id="timer">20:00</div>
-    </div>
-    <div class="main-content" id="app-content" style="display:none;">
-        <div class="quiz-area"><div id="quiz-questions"></div></div>
-        <div class="nav-palette">
-            <h4 style="margin-top:0;">Navigation</h4>
-            <div class="palette-grid" id="palette-grid"></div>
-        </div>
-    </div>
-    <div class="footer" id="app-footer" style="display:none;">
-        <button class="btn btn-prev" onclick="nav(-1)">Précédent</button>
-        <div id="q-indicator" style="font-weight:bold; color:var(--secondary);">Question 1 / 20</div>
-        <div>
-            <button class="btn btn-next" id="next-btn" onclick="nav(1)">Suivant</button>
-            <button class="btn btn-finish" id="finish-btn" onclick="checkFinish()">TERMINER</button>
-        </div>
-    </div>
-</div>
-
-<div id="result-screen" class="full-screen-overlay" style="display:none; align-items:flex-start;">
-    <div style="border-bottom: 3px solid var(--primary); width:100%; padding-bottom:15px; margin-bottom:20px;">
-        <h1 style="color:var(--primary); margin:0;">Rapport d'Examen</h1>
-        <h3 style="margin:5px 0; color:#555;">Initiation à l'IA</h3>
+    <div class="info-card">
+      <div class="info-card__title">Consignes de l'examen</div>
+      <ul class="info-card__list">
+        <li><strong>Durée :</strong> 20 minutes</li>
+        <li><strong>Questions :</strong> 20 questions sélectionnées aléatoirement</li>
+        <li><strong>Passage :</strong> Note minimale de 10/20</li>
+        <li><strong>Sécurité :</strong> 3 sorties d'écran = disqualification</li>
+        <li><strong>Tuteur IA :</strong> Disponible ici, indisponible durant l'examen</li>
+      </ul>
     </div>
 
-    <div style="display:flex; justify-content:space-between; width:100%; max-width:900px; margin-bottom:30px; background:#f8fafc; padding:15px; border-radius:8px;">
-        <div>
-            <p style="margin:5px 0;"><strong>Candidat :</strong> <span id="res-name"></span></p>
-            <p style="margin:5px 0;"><strong>Filière :</strong> <span id="res-major"></span></p>
-            <p style="margin:5px 0;"><strong>Établissement :</strong> <span id="res-school"></span></p>
-        </div>
-        <div style="text-align:right;">
-             <p style="margin:5px 0;"><strong>Enseignant :</strong> <span id="res-teacher"></span></p>
-             <p style="margin:5px 0;"><strong>Date/Heure :</strong> <span id="res-date"></span></p>
-             <p style="margin:5px 0; color:red;"><strong>Alertes Triche :</strong> <span id="res-cheats">0</span>/3</p>
-        </div>
+    <div class="form-group" id="fg-name">
+      <label class="form-label" for="input-name">Nom & Prénom</label>
+      <input class="form-input" type="text" id="input-name" placeholder="Ex : GUETCHUISSI Flore Samaritain" autocomplete="name">
+      <span class="form-error">Ce champ est requis.</span>
     </div>
 
-    <div style="width:100%; text-align:center;">
-        <div style="width:140px; height:140px; border-radius:50%; border:8px solid var(--primary); display:flex; justify-content:center; align-items:center; font-size:2.5rem; font-weight:bold; color:var(--primary); margin:0 auto;" id="final-score">--/20</div>
-        <div id="final-decision" style="font-size:2rem; font-weight:bold; margin-top:10px;"></div>
+    <div class="form-group" id="fg-school">
+      <label class="form-label" for="input-school">Établissement</label>
+      <input class="form-input" type="text" id="input-school" placeholder="Ex : KTC CENTER" autocomplete="organization">
+      <span class="form-error">Ce champ est requis.</span>
     </div>
 
-    <div style="width:100%; max-width:900px; margin:20px 0;" id="category-stats-container"></div>
-    
-    <p id="mail-status" style="font-weight:bold; color:var(--primary); text-align:center; width:100%;" class="no-print">Préparation de l'envoi...</p>
-    
-    <div class="no-print" style="width:100%; text-align:center; margin:20px 0;">
-        <button class="btn btn-primary" style="background:#0f172a; color:white;" onclick="window.print()">🖨️ Imprimer le Rapport PDF</button><br><br>
-        <button id="btn-generate-ai" class="btn" style="background: linear-gradient(135deg, #10b981, #059669); color:white; border:none; padding:12px 20px;" onclick="generateAICoach()">✨ Obtenir l'Analyse du Coach</button>
+    <div class="form-group" id="fg-major">
+      <label class="form-label" for="input-major">Filière</label>
+      <input class="form-input" type="text" id="input-major" placeholder="Ex : INFORGRAPHIE">
+      <span class="form-error">Ce champ est requis.</span>
     </div>
 
-    <div id="ai-coach-container" style="display:none; width:100%; max-width:900px; background:#f0fdf4; padding:20px; border-radius:8px; border:2px solid #bbf7d0; margin-bottom:30px;">
-        <div style="font-weight:bold; color:#15803d; font-size:1.3rem; margin-bottom:10px; border-bottom:1px solid #bbf7d0; padding-bottom:5px;">🤖 Analyse Globale et Recommandations</div>
-        <div id="ai-coach-content" style="line-height:1.6; color:#064e3b;">Chargement de l'analyse...</div>
+    <button class="btn btn--primary btn--lg" style="width:100%; max-width:480px;" onclick="Exam.start()">Lancer l'examen</button>
+    <p class="login-warning">Le Tuteur IA disparaîtra au lancement de l'examen.</p>
+  </div>
+
+  <!-- ===================== APP SHELL ===================== -->
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header" id="app-header" role="banner">
+      <div class="header-user" id="header-user"></div>
+      <div class="timer" id="timer" role="timer" aria-live="polite">20:00</div>
+    </header>
+
+    <!-- Main content -->
+    <main class="main-layout" id="main-layout">
+      <div class="quiz-panel">
+        <div id="quiz-container"></div>
+      </div>
+      <aside class="nav-panel" aria-label="Navigation des questions">
+        <div class="nav-title">Navigation</div>
+        <div class="progress-strip"><div class="progress-strip__fill" id="progress-fill"></div></div>
+        <div class="progress-label" id="progress-label">0 / 20 répondues</div>
+        <div class="palette-grid" id="palette-grid"></div>
+      </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer" id="app-footer">
+      <button class="btn btn--secondary" onclick="Exam.nav(-1)" aria-label="Question précédente">Précédent</button>
+      <div class="footer-indicator" id="q-indicator">Question 1 / 20</div>
+      <div class="footer-actions">
+        <button class="btn btn--primary" id="btn-next" onclick="Exam.nav(1)">Suivant</button>
+        <button class="btn btn--success btn--hidden" id="btn-finish" onclick="Exam.checkFinish()">Terminer</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================== RESULT SCREEN ===================== -->
+  <div class="screen-overlay result-screen" id="result-screen">
+    <div class="result-header">
+      <h1 class="result-header__title">Rapport d'Examen</h1>
+      <p class="result-header__sub">Initiation à l'Intelligence Artificielle — KTC CENTER — Mars 2026</p>
     </div>
 
-    <h3 style="width:100%; max-width:900px; border-bottom:1px solid #ccc; padding-bottom:10px;">Détail des Réponses et Corrections</h3>
-    <div id="correction-area" style="width:100%; max-width:900px; margin-bottom:50px;"></div>
-</div>
+    <div class="result-info">
+      <div>
+        <p><strong>Candidat :</strong> <span id="res-name"></span></p>
+        <p><strong>Filière :</strong> <span id="res-major"></span></p>
+        <p><strong>Établissement :</strong> <span id="res-school"></span></p>
+      </div>
+      <div style="text-align:right;">
+        <p><strong>Enseignant :</strong> <span id="res-teacher"></span></p>
+        <p><strong>Date / Heure :</strong> <span id="res-date"></span></p>
+        <p style="color:var(--error-600);"><strong>Alertes triche :</strong> <span id="res-cheats">0</span> / 3</p>
+      </div>
+    </div>
 
-<script>
-// --- CONFIGURATION ---
-const REQUIRED_Q = 20; 
-const PASS_SCORE = 10; 
-const DURATION_MIN = 20; 
-const TEACHER_NAME = "Elvis TCHIMEGNI"; 
+    <div class="score-display">
+      <div class="score-circle" id="score-circle">--/20</div>
+      <div class="score-verdict" id="score-verdict"></div>
+    </div>
 
-// --- SÉCURITÉ ANTI-REJEU ---
-if (localStorage.getItem("examen_ia_termine") === "true") {
-    document.body.innerHTML = `
-        <div style="display:flex; justify-content:center; align-items:center; height:100vh; flex-direction:column; font-family:sans-serif; text-align:center;">
-            <div style="font-size:4rem;">⛔</div>
-            <h1 style="color:#dc2626;">Accès Refusé</h1>
-            <p style="font-size:1.2rem;">Vous avez déjà soumis votre copie pour cet examen.</p>
-            <p style="color:#666;">Contactez l'enseignant ELVIS TCHIMEGNI.</p>
-        </div>
-    `;
-    throw new Error("Examen déjà passé !"); 
-}
+    <div class="stats-grid" id="stats-grid"></div>
 
-const PART_1 = "gsk_"; 
-const PART_2 = "3c2NtKTExpZrRBxMbyCzWGdyb3FYU9fwh4cBd1bxJRwi35zyuRpJ"; 
-const API_KEY = PART_1 + PART_2;
+    <p class="mail-status no-print" id="mail-status" style="color:var(--primary-600);">Préparation de l'envoi...</p>
 
-const FULL_DB = [
-    { category: "Intro IA", q: "Qu’est-ce que l’intelligence artificielle (IA) ?", options: ["Une machine qui remplace totalement l’humain", "Un programme capable d’imiter certaines capacités humaines", "Un robot humanoïde", "Un logiciel de bureautique"], a: 1, e: "L'IA vise à simuler l'intelligence humaine, pas nécessairement à remplacer l'humain." },
-    { category: "Intro IA", q: "L’objectif principal de l’IA est de :", options: ["Supprimer les emplois", "Copier le cerveau humain exactement", "Aider l’humain à accomplir des tâches", "Contrôler les décisions humaines"], a: 2, e: "L'IA est un outil d'assistance et d'automatisation." },
-    { category: "Intro IA", q: "Qui est considéré comme le père du terme “Intelligence Artificielle” ?", options: ["Alan Turing", "John McCarthy", "Bill Gates", "Steve Jobs"], a: 1, e: "John McCarthy a inventé le terme lors de la conférence de Dartmouth en 1956." },
+    <div class="result-actions no-print">
+      <button class="btn btn--dark" onclick="window.print()">Imprimer le rapport</button>
+      <button class="btn btn--success" id="btn-ai-coach" onclick="Coach.generate()">Obtenir l'analyse du Coach IA</button>
+    </div>
+
+    <div class="ai-coach" id="ai-coach">
+      <div class="ai-coach__title">Analyse et Recommandations du Coach IA</div>
+      <div class="ai-coach__content" id="ai-coach-content">Chargement de l'analyse...</div>
+    </div>
+
+    <h3 class="corrections-title">Détail des réponses et corrections</h3>
+    <div id="corrections-area"></div>
+  </div>
+
+
+  <!-- ===================== JAVASCRIPT ===================== -->
+  <script>
+  /* ==========================================================
+     EXAMIA — Application Logic
+     Clean, modular, maintainable
+     ========================================================== */
+
+  'use strict';
+
+  // ---- CONFIGURATION ----
+  const CONFIG = Object.freeze({
+    TOTAL_QUESTIONS: 20,
+    PASS_SCORE: 10,
+    DURATION_MINUTES: 20,
+    TEACHER: 'Elvis TCHIMEGNI',
+    MAX_CHEATS: 3,
+    FORMSPREE_URL: 'https://formspree.io/f/xykbgwyy',
+  });
+
+  // ---- API (Groq) ----
+  const API = (() => {
+    const _p1 = 'gsk_';
+    const _p2 = '3c2NtKTExpZrRBxMbyCzWGdyb3FYU9fwh4cBd1bxJRwi35zyuRpJ';
+
+    async function call(prompt, systemMsg) {
+      try {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${_p1 + _p2}` },
+          body: JSON.stringify({
+            model: 'llama-3.1-8b-instant',
+            messages: [
+              { role: 'system', content: systemMsg },
+              { role: 'user', content: prompt }
+            ],
+            temperature: 0.4,
+          }),
+        });
+        const data = await res.json();
+        return data.choices?.[0]?.message?.content || 'Erreur : réponse vide.';
+      } catch {
+        return 'Erreur de connexion. Vérifiez votre réseau.';
+      }
+    }
+
+    return { call };
+  })();
+
+  // ---- QUESTION DATABASE ----
+  const QUESTION_DB = [
+    { category: "Intro IA", q: "Qu'est-ce que l'intelligence artificielle (IA) ?", options: ["Une machine qui remplace totalement l'humain", "Un programme capable d'imiter certaines capacités humaines", "Un robot humanoïde", "Un logiciel de bureautique"], a: 1, e: "L'IA vise à simuler l'intelligence humaine, pas nécessairement à remplacer l'humain." },
+    { category: "Intro IA", q: "L'objectif principal de l'IA est de :", options: ["Supprimer les emplois", "Copier le cerveau humain exactement", "Aider l'humain à accomplir des tâches", "Contrôler les décisions humaines"], a: 2, e: "L'IA est un outil d'assistance et d'automatisation." },
+    { category: "Intro IA", q: "Qui est considéré comme le père du terme \u00abIntelligence Artificielle\u00bb ?", options: ["Alan Turing", "John McCarthy", "Bill Gates", "Steve Jobs"], a: 1, e: "John McCarthy a inventé le terme lors de la conférence de Dartmouth en 1956." },
     { category: "Intro IA", q: "Alan Turing est surtout connu pour :", options: ["Avoir créé Internet", "Le test de Turing", "Les réseaux sociaux", "Les bases de données"], a: 1, e: "Le test de Turing vise à déterminer si une machine peut faire preuve d'intelligence." },
-    { category: "Intro IA", q: "L’IA dite “faible” est :", options: ["Une IA consciente", "Une IA spécialisée dans une tâche précise", "Une IA humaine", "Une IA illégale"], a: 1, e: "La majorité des IA actuelles sont faibles (spécialisées)." },
+    { category: "Intro IA", q: "L'IA dite \u00abfaible\u00bb est :", options: ["Une IA consciente", "Une IA spécialisée dans une tâche précise", "Une IA humaine", "Une IA illégale"], a: 1, e: "La majorité des IA actuelles sont faibles (spécialisées)." },
     { category: "Intro IA", type: 'multi', count: 2, q: "Quelles sont les capacités d'une IA générative multimodale actuelle ?", options: ["Réparer physiquement des computers", "Créer du texte", "Générer des images", "Installer un système d'exploitation"], a: [1, 2], e: "Les IA génératives créent du contenu numérique (texte, image, son)." },
     { category: "Intro IA", type: 'multi', count: 2, q: "Lesquels sont des exemples d'usage courant de l'IA ?", options: ["Calcul manuel", "Assistant vocal (Siri, Alexa)", "Cahier scolaire", "Recommandations Netflix"], a: [1, 3], e: "Les assistants et les algorithmes de recommandation utilisent l'IA." },
-    { category: "Intro IA", q: "L’IA est aujourd’hui utilisée :", options: ["Uniquement dans l’informatique", "Uniquement dans la recherche", "Dans presque tous les secteurs professionnels", "Seulement dans les pays développés"], a: 2, e: "Santé, finance, transport, art, etc." },
+    { category: "Intro IA", q: "L'IA est aujourd'hui utilisée :", options: ["Uniquement dans l'informatique", "Uniquement dans la recherche", "Dans presque tous les secteurs professionnels", "Seulement dans les pays développés"], a: 2, e: "Santé, finance, transport, art, etc." },
     { category: "LLM", q: "Que signifie LLM ?", options: ["Logiciel Libre Moderne", "Large Language Model", "Langage Local Machine", "Logic Model Learning"], a: 1, e: "Grand Modèle de Langage." },
     { category: "LLM", type: 'multi', count: 2, q: "Avec quoi un LLM travaille-t-il principalement pour traiter l'information ?", options: ["Des tokens (fragments de texte)", "Des câbles réseau physiques", "Des vecteurs mathématiques", "Des cassettes vidéo"], a: [0, 2], e: "Les LLM convertissent les tokens en vecteurs numériques." },
     { category: "LLM", q: "Un token est :", options: ["Une image", "Un mot, une partie de mot ou un symbole", "Une phrase complète", "Un fichier audio"], a: 1, e: "C'est l'unité de base de traitement du texte par l'IA." },
     { category: "LLM", q: "ChatGPT est un exemple de :", options: ["Réseau informatique", "Antivirus", "Modèle de langage", "Base de données"], a: 2, e: "C'est une interface pour des modèles comme GPT-3.5 ou GPT-4." },
     { category: "LLM", q: "Les LLM apprennent à partir de :", options: ["Calculs humains", "Grandes quantités de données textuelles", "Réseaux électriques", "Images satellites uniquement"], a: 1, e: "Ils sont entraînés sur des corpus massifs de texte." },
     { category: "LLM", q: "Un LLM comprend réellement le sens des phrases ?", options: ["Oui comme un humain", "Oui avec conscience", "Non, il prédit statistiquement", "Seulement parfois"], a: 2, e: "C'est un perroquet stochastique : il prédit le prochain mot probable." },
-    { category: "LLM", q: "Le rôle principal d’un LLM est de :", options: ["Stocker des fichiers", "Prédire le mot suivant", "Surveiller les réseaux", "Créer du matériel"], a: 1, e: "C'est le principe de l'auto-complétion avancée." },
+    { category: "LLM", q: "Le rôle principal d'un LLM est de :", options: ["Stocker des fichiers", "Prédire le mot suivant", "Surveiller les réseaux", "Créer du matériel"], a: 1, e: "C'est le principe de l'auto-complétion avancée." },
     { category: "LLM", q: "Plus un modèle est grand (paramètres), plus il :", options: ["Est lent sans intérêt", "A moins de données", "Peut produire des réponses riches et nuancées", "Devient humain"], a: 2, e: "Le nombre de paramètres augmente la capacité de raisonnement apparent." },
-    { category: "Prompting", q: "Qu’est-ce qu’un prompt ?", options: ["Une réponse de l’IA", "Une instruction donnée à l’IA", "Un bug informatique", "Un langage de programmation"], a: 1, e: "C'est la commande textuelle envoyée au modèle." },
+    { category: "Prompting", q: "Qu'est-ce qu'un prompt ?", options: ["Une réponse de l'IA", "Une instruction donnée à l'IA", "Un bug informatique", "Un langage de programmation"], a: 1, e: "C'est la commande textuelle envoyée au modèle." },
     { category: "Prompting", q: "Un bon prompt doit être :", options: ["Vague", "Long sans structure", "Clair et précis", "Secret"], a: 2, e: "La clarté améliore la qualité de la réponse." },
     { category: "Prompting", type: 'multi', count: 3, q: "Quels sont les éléments essentiels dans un bon prompt complet ?", options: ["Le rôle (Persona)", "Le contexte", "La couleur de l'écran", "Les contraintes (Format, Longueur)"], a: [0, 1, 3], e: "Rôle, Contexte, Tâche et Contraintes sont les piliers du prompting." },
-    { category: "Prompting", q: "Le prompt engineering consiste à :", options: ["Programmer l’IA en binaire", "Réparer l’IA", "Formuler efficacement des instructions", "Installer des serveurs"], a: 2, e: "C'est l'art de parler à l'IA pour obtenir le meilleur résultat." },
-    { category: "Prompting", q: "Un prompt avec contraintes permet :", options: ["Moins de précision", "Une réponse mieux contrôlée", "Une IA plus lente", "D’empêcher l’IA de répondre"], a: 1, e: "Les contraintes cadrent la sortie (ex: 'en 3 points')." },
-    { category: "Prompting", q: "Exemple de contrainte dans un prompt :", options: ["“Fais ce que tu veux”", "“Réponds vite”", "“Rédige en 200 mots, ton formel”", "“Sois créatif”"], a: 2, e: "C'est une instruction spécifique de format et de ton." },
-    { category: "Prompting", q: "Pourquoi tester un prompt est important ?", options: ["Pour perdre du temps", "Pour améliorer les résultats (itérer)", "Pour bloquer l’IA", "Pour supprimer le texte"], a: 1, e: "On affine le prompt en fonction des réponses obtenues." },
+    { category: "Prompting", q: "Le prompt engineering consiste à :", options: ["Programmer l'IA en binaire", "Réparer l'IA", "Formuler efficacement des instructions", "Installer des serveurs"], a: 2, e: "C'est l'art de parler à l'IA pour obtenir le meilleur résultat." },
+    { category: "Prompting", q: "Un prompt avec contraintes permet :", options: ["Moins de précision", "Une réponse mieux contrôlée", "Une IA plus lente", "D'empêcher l'IA de répondre"], a: 1, e: "Les contraintes cadrent la sortie (ex: 'en 3 points')." },
+    { category: "Prompting", q: "Exemple de contrainte dans un prompt :", options: ["\u00abFais ce que tu veux\u00bb", "\u00abRéponds vite\u00bb", "\u00abRédige en 200 mots, ton formel\u00bb", "\u00abSois créatif\u00bb"], a: 2, e: "C'est une instruction spécifique de format et de ton." },
+    { category: "Prompting", q: "Pourquoi tester un prompt est important ?", options: ["Pour perdre du temps", "Pour améliorer les résultats (itérer)", "Pour bloquer l'IA", "Pour supprimer le texte"], a: 1, e: "On affine le prompt en fonction des réponses obtenues." },
     { category: "Prompting", q: "Le prompt doit être adapté :", options: ["À la météo", "À la filière professionnelle et au but visé", "À la machine utilisée", "À la connexion Internet"], a: 1, e: "Le contexte métier est crucial." },
     { category: "Agents", q: "Un agent IA est :", options: ["Un humain", "Une IA avec un objectif et une autonomie", "Un robot physique", "Un simple fichier"], a: 1, e: "Il peut enchaîner des actions pour atteindre un but." },
-    { category: "Agents", q: "Différence principale entre chatbot et agent IA :", options: ["Le langage", "L’agent agit de façon autonome (outils, actions)", "Le chatbot est plus intelligent", "Aucun"], a: 1, e: "Le chatbot discute, l'agent agit." },
+    { category: "Agents", q: "Différence principale entre chatbot et agent IA :", options: ["Le langage", "L'agent agit de façon autonome (outils, actions)", "Le chatbot est plus intelligent", "Aucun"], a: 1, e: "Le chatbot discute, l'agent agit." },
     { category: "Agents", q: "Un agent IA peut :", options: ["Prendre des décisions selon des règles", "Avoir des émotions", "Être humain", "Tomber malade"], a: 0, e: "Il suit sa programmation ou son prompt système." },
-    { category: "Agents", q: "Première étape pour créer un agent IA :", options: ["Lancer l’ordinateur", "Définir l’objectif et le rôle", "Tester l’agent", "Installer Internet"], a: 1, e: "Sans but clair, l'agent est inutile." },
+    { category: "Agents", q: "Première étape pour créer un agent IA :", options: ["Lancer l'ordinateur", "Définir l'objectif et le rôle", "Tester l'agent", "Installer Internet"], a: 1, e: "Sans but clair, l'agent est inutile." },
     { category: "Agents", q: "Un agent IA est utile surtout pour :", options: ["Les tâches répétitives et complexes", "Dormir", "Dessiner à la main", "Écrire sans but"], a: 0, e: "Automatisation des processus." },
     { category: "Agents", q: "Un agent IA doit être :", options: ["Sans règles", "Non sécurisé", "Contrôlé et testé", "Caché"], a: 2, e: "Pour éviter les hallucinations ou actions dangereuses." },
-    { category: "Éthique", q: "L’éthique de l’IA sert à :", options: ["Rendre l’IA plus rapide", "Encadrer l’utilisation responsable de l’IA", "Supprimer l’IA", "Créer des virus"], a: 1, e: "Éviter les dérives, biais et dangers." },
+    { category: "Éthique", q: "L'éthique de l'IA sert à :", options: ["Rendre l'IA plus rapide", "Encadrer l'utilisation responsable de l'IA", "Supprimer l'IA", "Créer des virus"], a: 1, e: "Éviter les dérives, biais et dangers." },
     { category: "Éthique", q: "Un biais en IA est :", options: ["Une amélioration", "Une erreur systématique ou un préjugé", "Une mise à jour", "Un virus"], a: 1, e: "Provenant souvent des données d'entraînement." },
     { category: "Éthique", q: "Donner ses données bancaires à une IA publique est :", options: ["Recommandé", "Sans danger", "Risqué", "Obligatoire"], a: 2, e: "Les données peuvent être utilisées pour l'entraînement." },
     { category: "Éthique", q: "Le RGPD concerne :", options: ["Les réseaux Wi-Fi", "Les jeux vidéo", "La protection des données personnelles", "Les robots"], a: 2, e: "Règlement Général sur la Protection des Données." },
-    { category: "Éthique", q: "L’IA doit être utilisée comme :", options: ["Un remplacement total de l’humain", "Une aide à la décision", "Un juge suprême", "Un chef"], a: 1, e: "L'humain doit rester dans la boucle (Human in the loop)." },
-    { category: "Éthique", q: "Une bonne pratique est de :", options: ["Croire toujours l’IA", "Vérifier les informations (Fact-checking)", "Copier sans réfléchir", "Publier sans vérifier"], a: 1, e: "L'IA peut halluciner (inventer des faits)." },
+    { category: "Éthique", q: "L'IA doit être utilisée comme :", options: ["Un remplacement total de l'humain", "Une aide à la décision", "Un juge suprême", "Un chef"], a: 1, e: "L'humain doit rester dans la boucle (Human in the loop)." },
+    { category: "Éthique", q: "Une bonne pratique est de :", options: ["Croire toujours l'IA", "Vérifier les informations (Fact-checking)", "Copier sans réfléchir", "Publier sans vérifier"], a: 1, e: "L'IA peut halluciner (inventer des faits)." },
     { category: "Pro", type: 'multi', count: 2, q: "En secrétariat/administration, quelles tâches l'IA peut-elle faciliter ?", options: ["Nettoyer les bureaux", "Rédiger des courriers", "Synthétiser des réunions", "Réparer la machine à café"], a: [1, 2], e: "L'IA excelle dans le traitement de texte et la synthèse." },
-    { category: "Pro", q: "En community management, l’IA sert à :", options: ["Pirater des comptes", "Analyser les tendances et générer des posts", "Supprimer Internet", "Cacher l’information"], a: 1, e: "Aide à la créativité et à l'analyse d'audience." },
-    { category: "Pro", q: "En infographie, l’IA peut :", options: ["Générer des images et vecteurs", "Peindre physiquement", "Imprimer des livres", "Installer Photoshop"], a: 0, e: "Outils comme Midjourney ou DALL-E." },
-    { category: "Pro", q: "Le projet final du cours vise à :", options: ["Copier un modèle existant", "Appliquer l’IA à sa filière spécifique", "Supprimer les modules", "Éviter la pratique"], a: 1, e: "Mise en pratique concrète des compétences." },
-    { category: "Intro IA", q: "Quelle différence principale existe entre une IA faible et une IA forte ?", options: ["L’IA faible est consciente, l’IA forte ne l’est pas", "L’IA faible est spécialisée, l’IA forte peut généraliser comme un humain", "L’IA faible utilise moins de données", "Aucune différence"], a: 1, e: "L'IA forte (AGI) aurait une conscience et une intelligence généraliste, contrairement à l'IA faible actuelle." },
-    { category: "LLM", q: "Quel rôle jouent les tokens dans les LLM comme ChatGPT ?", options: ["Ils représentent les fichiers audio analysés", "Ils segmentent le texte en unités compréhensibles par l’IA", "Ils stockent les images pour l’entraînement", "Ils codent les logiciels"], a: 1, e: "Les tokens sont des morceaux de mots transformés en vecteurs numériques pour le traitement." },
-    { category: "LLM", q: "Pourquoi un LLM peut produire une information incorrecte même s’il semble convaincant ?", options: ["Parce qu’il n’a pas conscience et prédit statistiquement le mot suivant", "Parce qu’il est piraté", "Parce qu’il est trop lent", "Parce qu’il comprend mal les images"], a: 0, e: "C'est le principe du 'perroquet stochastique' : il complète la suite la plus probable, sans vérifier la vérité." },
-    { category: "Prompting", q: "Dans le prompt engineering, pourquoi est-il important d’indiquer un rôle à l’IA ?", options: ["Pour que l’IA devienne consciente", "Pour orienter le style, le ton et le type de réponses", "Pour accélérer la réponse", "Pour réduire le nombre de tokens"], a: 1, e: "Le persona aide le modèle à adopter un vocabulaire et une perspective spécifiques." },
-    { category: "Agents", q: "Quel est l’avantage principal de créer un agent IA spécifique plutôt que d’utiliser ChatGPT directement ?", options: ["L’agent est plus rapide", "L’agent peut être personnalisé et intégré à des systèmes internes", "ChatGPT ne fonctionne pas sur Internet", "Aucun avantage"], a: 1, e: "Les agents personnalisés peuvent accéder à des données privées et exécuter des tâches spécifiques." },
-    { category: "Éthique", q: "Quelle bonne pratique permet de limiter les biais dans les résultats d’une IA ?", options: ["Fournir à l’IA des données diverses et représentatives", "Ne jamais vérifier les résultats", "Limiter l’IA à un seul type de données", "Laisser l’IA apprendre seule sans supervision"], a: 0, e: "La qualité et la diversité du jeu de données d'entraînement sont cruciales pour réduire les biais." },
-    { category: "Pro", q: "Dans un projet IA pour le community management, quelle tâche peut être automatisée ?", options: ["La rédaction de posts et l’analyse de tendances", "Le déplacement physique des employés", "Le stockage du café", "L’impression des documents"], a: 0, e: "L'IA générative est idéale pour la création de contenu textuel et l'analyse de sentiment." },
-    { category: "Éthique", q: "Pourquoi est-il important que les décisions prises par certaines IA soient explicables ?", options: ["Pour améliorer la vitesse", "Pour pouvoir comprendre et justifier la décision dans des contextes sensibles", "Pour rendre l’IA plus intelligente", "Pour réduire le coût"], a: 1, e: "L'explicabilité (XAI) est cruciale pour la confiance, la justice et la conformité légale." },
-    { category: "Éthique", q: "Quel est le risque principal de partager des informations sensibles avec un LLM public ?", options: ["L’IA pourrait les supprimer", "Elles pourraient être utilisées ou stockées sans contrôle", "L’IA ne comprendrait pas", "Il n’y a aucun risque"], a: 1, e: "Les données envoyées peuvent servir à entraîner le modèle et devenir accessibles à d'autres." },
-    { category: "Agents", q: "Dans la création d’un agent IA, l’étape de tests consiste à :", options: ["Évaluer si l’agent accomplit correctement ses tâches et respecte les règles", "Ajouter des données personnelles", "Laisser l’agent apprendre seul", "Installer un antivirus"], a: 0, e: "Le test valide que l'agent répond aux attentes sans comportement imprévu (hallucinations)." },
-    { category: "Personnalités IA", q: "Alan Turing est célèbre pour :", options: ["Le test qui mesure si une machine peut imiter l’intelligence humaine", "Avoir inventé le premier robot humanoïde", "La première IA générative", "La création de Python"], a: 0, e: "Le test de Turing (1950) est un concept fondateur de l'IA." },
-    { category: "Personnalités IA", q: "John McCarthy est reconnu pour :", options: ["Avoir inventé le terme “Intelligence Artificielle”", "Avoir créé ChatGPT", "Avoir conçu les réseaux neuronaux profonds", "Avoir fondé Google"], a: 0, e: "Il a inventé le terme lors de la conférence de Dartmouth en 1956." },
+    { category: "Pro", q: "En community management, l'IA sert à :", options: ["Pirater des comptes", "Analyser les tendances et générer des posts", "Supprimer Internet", "Cacher l'information"], a: 1, e: "Aide à la créativité et à l'analyse d'audience." },
+    { category: "Pro", q: "En infographie, l'IA peut :", options: ["Générer des images et vecteurs", "Peindre physiquement", "Imprimer des livres", "Installer Photoshop"], a: 0, e: "Outils comme Midjourney ou DALL-E." },
+    { category: "Pro", q: "Le projet final du cours vise à :", options: ["Copier un modèle existant", "Appliquer l'IA à sa filière spécifique", "Supprimer les modules", "Éviter la pratique"], a: 1, e: "Mise en pratique concrète des compétences." },
+    { category: "Intro IA", q: "Quelle différence principale existe entre une IA faible et une IA forte ?", options: ["L'IA faible est consciente, l'IA forte ne l'est pas", "L'IA faible est spécialisée, l'IA forte peut généraliser comme un humain", "L'IA faible utilise moins de données", "Aucune différence"], a: 1, e: "L'IA forte (AGI) aurait une conscience et une intelligence généraliste, contrairement à l'IA faible actuelle." },
+    { category: "LLM", q: "Quel rôle jouent les tokens dans les LLM comme ChatGPT ?", options: ["Ils représentent les fichiers audio analysés", "Ils segmentent le texte en unités compréhensibles par l'IA", "Ils stockent les images pour l'entraînement", "Ils codent les logiciels"], a: 1, e: "Les tokens sont des morceaux de mots transformés en vecteurs numériques pour le traitement." },
+    { category: "LLM", q: "Pourquoi un LLM peut produire une information incorrecte même s'il semble convaincant ?", options: ["Parce qu'il n'a pas conscience et prédit statistiquement le mot suivant", "Parce qu'il est piraté", "Parce qu'il est trop lent", "Parce qu'il comprend mal les images"], a: 0, e: "C'est le principe du 'perroquet stochastique' : il complète la suite la plus probable, sans vérifier la vérité." },
+    { category: "Prompting", q: "Dans le prompt engineering, pourquoi est-il important d'indiquer un rôle à l'IA ?", options: ["Pour que l'IA devienne consciente", "Pour orienter le style, le ton et le type de réponses", "Pour accélérer la réponse", "Pour réduire le nombre de tokens"], a: 1, e: "Le persona aide le modèle à adopter un vocabulaire et une perspective spécifiques." },
+    { category: "Agents", q: "Quel est l'avantage principal de créer un agent IA spécifique plutôt que d'utiliser ChatGPT directement ?", options: ["L'agent est plus rapide", "L'agent peut être personnalisé et intégré à des systèmes internes", "ChatGPT ne fonctionne pas sur Internet", "Aucun avantage"], a: 1, e: "Les agents personnalisés peuvent accéder à des données privées et exécuter des tâches spécifiques." },
+    { category: "Éthique", q: "Quelle bonne pratique permet de limiter les biais dans les résultats d'une IA ?", options: ["Fournir à l'IA des données diverses et représentatives", "Ne jamais vérifier les résultats", "Limiter l'IA à un seul type de données", "Laisser l'IA apprendre seule sans supervision"], a: 0, e: "La qualité et la diversité du jeu de données d'entraînement sont cruciales pour réduire les biais." },
+    { category: "Pro", q: "Dans un projet IA pour le community management, quelle tâche peut être automatisée ?", options: ["La rédaction de posts et l'analyse de tendances", "Le déplacement physique des employés", "Le stockage du café", "L'impression des documents"], a: 0, e: "L'IA générative est idéale pour la création de contenu textuel et l'analyse de sentiment." },
+    { category: "Éthique", q: "Pourquoi est-il important que les décisions prises par certaines IA soient explicables ?", options: ["Pour améliorer la vitesse", "Pour pouvoir comprendre et justifier la décision dans des contextes sensibles", "Pour rendre l'IA plus intelligente", "Pour réduire le coût"], a: 1, e: "L'explicabilité (XAI) est cruciale pour la confiance, la justice et la conformité légale." },
+    { category: "Éthique", q: "Quel est le risque principal de partager des informations sensibles avec un LLM public ?", options: ["L'IA pourrait les supprimer", "Elles pourraient être utilisées ou stockées sans contrôle", "L'IA ne comprendrait pas", "Il n'y a aucun risque"], a: 1, e: "Les données envoyées peuvent servir à entraîner le modèle et devenir accessibles à d'autres." },
+    { category: "Agents", q: "Dans la création d'un agent IA, l'étape de tests consiste à :", options: ["Évaluer si l'agent accomplit correctement ses tâches et respecte les règles", "Ajouter des données personnelles", "Laisser l'agent apprendre seul", "Installer un antivirus"], a: 0, e: "Le test valide que l'agent répond aux attentes sans comportement imprévu (hallucinations)." },
+    { category: "Personnalités IA", q: "Alan Turing est célèbre pour :", options: ["Le test qui mesure si une machine peut imiter l'intelligence humaine", "Avoir inventé le premier robot humanoïde", "La première IA générative", "La création de Python"], a: 0, e: "Le test de Turing (1950) est un concept fondateur de l'IA." },
+    { category: "Personnalités IA", q: "John McCarthy est reconnu pour :", options: ["Avoir inventé le terme \u00abIntelligence Artificielle\u00bb", "Avoir créé ChatGPT", "Avoir conçu les réseaux neuronaux profonds", "Avoir fondé Google"], a: 0, e: "Il a inventé le terme lors de la conférence de Dartmouth en 1956." },
     { category: "Personnalités IA", q: "Yann LeCun est connu pour :", options: ["Avoir développé les réseaux de neurones convolutifs (CNN) et la vision par ordinateur", "Avoir créé le GPT", "Avoir fondé OpenAI", "Avoir inventé le test de Turing"], a: 0, e: "Pionnier du Deep Learning, prix Turing et scientifique en chef chez Meta." },
-    { category: "Personnalités IA", q: "Sam Altman est :", options: ["Un chercheur en neurosciences", "Le PDG d’OpenAI, impliqué dans le développement de ChatGPT", "Le créateur de DALL·E", "Le père de l’IA faible"], a: 1, e: "Figure centrale du lancement de ChatGPT en 2022." },
-    { category: "Personnalités IA", q: "Mira Murati est célèbre pour :", options: ["Avoir dirigé le développement des modèles GPT chez OpenAI", "Avoir inventé l’algorithme de reconnaissance faciale", "Avoir créé le LLM français CamemBERT", "Avoir développé des robots physiques"], a: 0, e: "En tant que CTO d'OpenAI, elle a supervisé l'ingénierie de ChatGPT et DALL-E." }
-];
+    { category: "Personnalités IA", q: "Sam Altman est :", options: ["Un chercheur en neurosciences", "Le PDG d'OpenAI, impliqué dans le développement de ChatGPT", "Le créateur de DALL-E", "Le père de l'IA faible"], a: 1, e: "Figure centrale du lancement de ChatGPT en 2022." },
+    { category: "Personnalités IA", q: "Mira Murati est célèbre pour :", options: ["Avoir dirigé le développement des modèles GPT chez OpenAI", "Avoir inventé l'algorithme de reconnaissance faciale", "Avoir créé le LLM français CamemBERT", "Avoir développé des robots physiques"], a: 0, e: "En tant que CTO d'OpenAI, elle a supervisé l'ingénierie de ChatGPT et DALL-E." },
+  ];
 
-let quizQuestions=[], userAnswers=[], timerInterval, timeLeft=DURATION_MIN*60, cheatCount=0, currentScore=0;
-let state={name:"",school:"",major:"",ans:[]}, chatHistoryLog="";
+  // ---- UTILITY FUNCTIONS ----
+  function $(id) { return document.getElementById(id); }
 
-async function callGroq(prompt, sys) {
-    try {
-        const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-            method: 'POST', headers: {'Content-Type':'application/json', 'Authorization':`Bearer ${API_KEY}`},
-            body: JSON.stringify({model:"llama-3.1-8b-instant", messages:[{role:"system",content:sys},{role:"user",content:prompt}], temperature:0.4})
+  function formatMarkdown(text) {
+    if (!text) return '';
+    return text
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
+  }
+
+  // Fisher-Yates shuffle with crypto-strong randomness
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    const len = copy.length;
+    if (len <= 1) return copy;
+    const randomValues = new Uint32Array(len);
+    crypto.getRandomValues(randomValues);
+    for (let i = len - 1; i > 0; i--) {
+      const j = randomValues[i] % (i + 1);
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  // Shuffle options within a question, keeping answer indices correct
+  function shuffleQuestion(q) {
+    const optCount = q.options.length;
+    const indices = Array.from({ length: optCount }, (_, i) => i);
+    const shuffled = shuffleArray(indices);
+
+    // Build new options in shuffled order
+    const newOptions = shuffled.map(i => q.options[i]);
+
+    // Remap answer indices
+    const oldToNew = {};
+    shuffled.forEach((oldIdx, newIdx) => { oldToNew[oldIdx] = newIdx; });
+
+    let newAnswer;
+    if (q.type === 'multi') {
+      newAnswer = q.a.map(idx => oldToNew[idx]);
+    } else {
+      newAnswer = oldToNew[q.a];
+    }
+
+    return { ...q, options: newOptions, a: newAnswer };
+  }
+
+  // Select N random questions with shuffled options for maximum randomness
+  function selectRandomQuestions(db, count) {
+    const shuffled = shuffleArray(db);
+    return shuffled.slice(0, count).map(shuffleQuestion);
+  }
+
+  const LETTERS = ['A', 'B', 'C', 'D'];
+
+  // ---- ANTI-REPLAY ----
+  if (localStorage.getItem('examen_ia_termine') === 'true') {
+    document.body.innerHTML = `
+      <div class="blocked-screen">
+        <div class="blocked-screen__icon">&#9940;</div>
+        <h1 class="blocked-screen__title">Accès Refusé</h1>
+        <p class="blocked-screen__text">Vous avez déjà soumis votre copie pour cet examen.</p>
+        <p class="blocked-screen__text">Contactez l'enseignant ${CONFIG.TEACHER}.</p>
+      </div>`;
+    throw new Error('Exam already submitted.');
+  }
+
+  // ---- TUTOR MODULE ----
+  const Tutor = (() => {
+    let chatLog = '';
+
+    function toggle() {
+      $('chat-window').classList.toggle('is-visible');
+    }
+
+    async function send() {
+      const input = $('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const messages = $('chat-messages');
+      messages.innerHTML += `<div class="chat-msg chat-msg--user">${text}</div>`;
+      input.value = '';
+
+      const loadId = 'load-' + Date.now();
+      messages.innerHTML += `<div class="chat-msg chat-msg--ai" id="${loadId}">Réflexion...</div>`;
+      messages.scrollTop = messages.scrollHeight;
+
+      const reply = await API.call(text, "Tu es un Expert Pédagogue en Intelligence Artificielle. Réponds de manière claire et concise aux étudiants débutants.");
+
+      const loader = $(loadId);
+      if (loader) loader.remove();
+      messages.innerHTML += `<div class="chat-msg chat-msg--ai">${formatMarkdown(reply)}</div>`;
+      messages.scrollTop = messages.scrollHeight;
+
+      chatLog += `<div style="margin-bottom:10px; border-bottom:1px dashed #ccc;"><strong>Q:</strong> ${text}<br><strong>R:</strong> ${formatMarkdown(reply)}</div>`;
+    }
+
+    function getLog() { return chatLog; }
+    function hide() { $('tutor-container').style.display = 'none'; }
+
+    return { toggle, send, getLog, hide };
+  })();
+
+  // ---- EXAM MODULE ----
+  const Exam = (() => {
+    let questions = [];
+    let answers = [];
+    let currentIndex = 0;
+    let timerInterval = null;
+    let timeLeft = CONFIG.DURATION_MINUTES * 60;
+    let cheatCount = 0;
+    let score = 0;
+    let examStarted = false;
+    let cheatGuard = false;
+
+    const student = { name: '', school: '', major: '' };
+
+    function start() {
+      const name  = $('input-name').value.trim();
+      const school = $('input-school').value.trim();
+      const major = $('input-major').value.trim();
+
+      // Validate with visual feedback
+      let valid = true;
+      [['fg-name', name], ['fg-school', school], ['fg-major', major]].forEach(([id, val]) => {
+        const group = $(id);
+        if (!val) { group.classList.add('has-error'); valid = false; }
+        else { group.classList.remove('has-error'); }
+      });
+      if (!valid) return;
+
+      student.name = name;
+      student.school = school;
+      student.major = major;
+
+      // Hide login & tutor
+      $('login-screen').style.display = 'none';
+      Tutor.hide();
+
+      // Enter fullscreen
+      document.documentElement.requestFullscreen().catch(() => {});
+
+      // Select random questions
+      questions = selectRandomQuestions(QUESTION_DB, CONFIG.TOTAL_QUESTIONS);
+      answers = new Array(CONFIG.TOTAL_QUESTIONS).fill(null);
+
+      // Show app
+      $('app-header').classList.add('is-visible');
+      $('main-layout').classList.add('is-visible');
+      $('app-footer').classList.add('is-visible');
+
+      // Render user info
+      $('header-user').innerHTML = `
+        <strong>${name}</strong>
+        <span class="header-badge">${school}</span>
+        <span class="header-badge">${major}</span>
+      `;
+
+      examStarted = true;
+      renderQuestions();
+      renderPalette();
+      goTo(0);
+      startTimer();
+      setupAntiCheat();
+    }
+
+    function renderQuestions() {
+      const container = $('quiz-container');
+      container.innerHTML = '';
+
+      questions.forEach((q, i) => {
+        const isMulti = q.type === 'multi';
+        const markerClass = isMulti ? 'option-marker--check' : 'option-marker--radio';
+        const hint = isMulti ? `Sélectionnez ${q.count} réponses` : 'Sélectionnez une réponse';
+
+        let html = `
+          <div class="question-card" id="q-${i}">
+            <span class="question-tag">${q.category}</span>
+            <h2 class="question-text">${i + 1}. ${q.q}</h2>
+            <p class="question-hint">${hint}</p>
+            <div class="options-list">
+        `;
+
+        q.options.forEach((opt, j) => {
+          html += `
+            <div class="option" id="opt-${i}-${j}" onclick="Exam.select(${i}, ${j}, ${isMulti}, ${q.count || 1})" role="button" tabindex="0" aria-label="Option ${LETTERS[j]}">
+              <div class="option-marker ${markerClass}"></div>
+              <span class="option-letter">${LETTERS[j]}</span>
+              <span>${opt}</span>
+            </div>
+          `;
         });
-        const d = await r.json();
-        return d.choices?.[0]?.message?.content || "Erreur IA";
-    } catch(e) { return "Erreur Connexion (VPN?)."; }
-}
 
-function toggleChat() { const w=document.getElementById('chat-window'); w.style.display = w.style.display==='flex'?'none':'flex'; }
-async function sendChat() {
-    const i=document.getElementById('chat-input'), b=document.getElementById('chat-messages');
-    if(!i.value.trim()) return;
-    const t=i.value.trim(); b.innerHTML+=`<div class="msg msg-user">${t}</div>`; i.value="";
-    const loadId="l"+Date.now(); b.innerHTML+=`<div class="msg msg-ai" id="${loadId}">Réflexion...</div>`; b.scrollTop=b.scrollHeight;
-    const rep = await callGroq(t, "Tu es un Expert Pédagogue en Intelligence Artificielle. Réponds de manière claire et concise aux étudiants débutants.");
-    document.getElementById(loadId).remove(); b.innerHTML+=`<div class="msg msg-ai">${fmt(rep)}</div>`; b.scrollTop=b.scrollHeight;
-    chatHistoryLog += `<div style="margin-bottom:10px; border-bottom:1px dashed #ccc;"><strong>Q:</strong> ${t}<br><strong>R:</strong> ${fmt(rep)}</div>`;
-}
+        html += '</div></div>';
+        container.innerHTML += html;
+      });
+    }
 
-// --- COACH IA MODIFIÉ POUR ANALYSER TOUTES LES QUESTIONS ---
-async function generateAICoach() {
-    const btn=document.getElementById('btn-generate-ai'), div=document.getElementById('ai-coach-content');
-    btn.disabled=true; btn.textContent="🧠 Analyse détaillée en cours...";
-    document.getElementById('ai-coach-container').style.display='block';
+    function renderPalette() {
+      const grid = $('palette-grid');
+      grid.innerHTML = questions.map((_, i) =>
+        `<button class="palette-btn" id="p-${i}" onclick="Exam.goTo(${i})" aria-label="Question ${i + 1}">${i + 1}</button>`
+      ).join('');
+    }
 
-    let allQuestionsEval = [];
+    function updateProgress() {
+      const answered = answers.filter(a => a !== null).length;
+      const pct = Math.round((answered / CONFIG.TOTAL_QUESTIONS) * 100);
+      $('progress-fill').style.width = pct + '%';
+      $('progress-label').textContent = `${answered} / ${CONFIG.TOTAL_QUESTIONS} répondues`;
+    }
 
-    quizQuestions.forEach((q,i)=>{
-        let u=userAnswers[i], ok=false;
-        if(q.type==='multi') { if(u && JSON.stringify(u.sort())===JSON.stringify(q.a.sort())) ok=true; } else { if(u===q.a) ok=true; }
-        
-        allQuestionsEval.push(`Q${i+1} (${q.category}) : ${ok ? '✅ RÉUSSIE' : '❌ ERREUR'} - Thème: ${q.q}`);
-    });
+    function goTo(index) {
+      if (index < 0 || index >= CONFIG.TOTAL_QUESTIONS) return;
 
-    let promptInfo = `
-    Je suis l'étudiant ${state.name}. J'ai passé un examen d'initiation à l'IA.
-    Mon score final est de ${currentScore}/${REQUIRED_Q}.
-    L'enseignant est ${TEACHER_NAME}.
+      // Deactivate current
+      const prevCard = $(`q-${currentIndex}`);
+      const prevBtn = $(`p-${currentIndex}`);
+      if (prevCard) prevCard.classList.remove('is-active');
+      if (prevBtn) prevBtn.classList.remove('is-active');
 
-    Voici le résumé de ma performance question par question :
-    ${allQuestionsEval.join('\n')}
+      currentIndex = index;
 
-    TÂCHE :
-    1. Fais une appréciation globale et chaleureuse de mon niveau, en soulignant explicitement les concepts que j'ai bien compris (points forts).
-    2. Analyse ensuite mes erreurs. Donne-moi des explications ou des pistes de révision ciblées uniquement sur les thèmes où j'ai échoué.
-    3. Reste constructif et structuré (utilise des listes ou des puces). Agis comme un coach bienveillant.
-    `;
-    
-    const rep = await callGroq(promptInfo, `Tu es ${TEACHER_NAME}, un expert en pédagogie IA. Ton but est d'analyser la copie entière de l'étudiant.`);
-    div.innerHTML = fmt(rep) + "<br><br><b>📜 Historique Tuteur :</b><br>" + (chatHistoryLog||"<i>Aucune question posée durant l'examen.</i>");
-    btn.style.display='none';
-}
+      // Activate new
+      $(`q-${currentIndex}`).classList.add('is-active');
+      $(`p-${currentIndex}`).classList.add('is-active');
+      $('q-indicator').textContent = `Question ${currentIndex + 1} / ${CONFIG.TOTAL_QUESTIONS}`;
 
-function fmt(t) { return t ? t.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>') : ""; }
+      // Toggle finish/next buttons
+      const isLast = currentIndex === CONFIG.TOTAL_QUESTIONS - 1;
+      $('btn-next').classList.toggle('btn--hidden', isLast);
+      $('btn-finish').classList.toggle('btn--hidden', !isLast);
+    }
 
-function startExam() {
-    const n=document.getElementById('name').value, s=document.getElementById('school').value, m=document.getElementById('major').value;
-    if(!n||!s||!m) { alert("Champs obligatoires."); return; }
-    state={name:n, school:s, major:m};
-    
-    document.getElementById('socratic-assistant-container').style.display='none';
-    document.documentElement.requestFullscreen().catch(e=>{});
-    
-    quizQuestions = FULL_DB.sort(()=>0.5-Math.random()).slice(0, REQUIRED_Q);
-    userAnswers = new Array(REQUIRED_Q).fill(null);
-    state.ans = userAnswers;
+    function nav(direction) {
+      goTo(currentIndex + direction);
+    }
 
-    document.getElementById('user-display').innerHTML = `👤 <b>${n}</b> &nbsp;|&nbsp; 🏫 ${s} &nbsp;|&nbsp; 🎓 ${m}`;
-    document.getElementById('login-screen').style.display='none';
-    document.getElementById('app-header').style.display='flex'; document.getElementById('app-content').style.display='flex'; document.getElementById('app-footer').style.display='flex';
-    
-    renderQ(); genPal(); 
-    timerInterval = setInterval(()=>{ timeLeft--; document.getElementById('timer').textContent=`${Math.floor(timeLeft/60)}:${(timeLeft%60).toString().padStart(2,'0')}`; if(timeLeft<=0) finish(true); },1000);
-    
-    document.addEventListener("visibilitychange", ()=>{ if(document.hidden) checkCheat(); });
-    document.addEventListener("fullscreenchange", ()=>{ if(!document.fullscreenElement && document.getElementById('result-screen').style.display === 'none') checkCheat(); });
-}
+    function select(qIndex, optIndex, isMulti, maxCount) {
+      let current = answers[qIndex];
 
-function checkCheat() { cheatCount++; document.getElementById('warn-count').textContent=cheatCount; if(cheatCount>=3) finishCheat(); else document.getElementById('cheat-overlay').style.display='flex'; }
-function closeCheat() { document.getElementById('cheat-overlay').style.display='none'; document.documentElement.requestFullscreen().catch(e=>{}); }
-function finishCheat() { clearInterval(timerInterval); alert("⛔ TRICHE DÉTECTÉE."); finish(true); }
+      if (isMulti) {
+        current = current || [];
+        if (current.includes(optIndex)) {
+          current = current.filter(x => x !== optIndex);
+        } else if (current.length < maxCount) {
+          current.push(optIndex);
+        }
+        answers[qIndex] = current.length > 0 ? current : null;
+      } else {
+        answers[qIndex] = optIndex;
+      }
 
-function renderQ() {
-    const c=document.getElementById('quiz-questions'); c.innerHTML="";
-    quizQuestions.forEach((q,i)=>{
-        let m=q.type==='multi', h=`<div class="question-card" id="q-${i}"><div class="q-tag">${q.category||"IA"}</div><div class="q-text">${i+1}. ${q.q} ${m?'(Choix multiples)':''}</div>`;
-        q.options.forEach((o,j)=> h+=`<div class="option" id="opt-${i}-${j}" onclick="sel(${i},${j},${m},${q.count})"><div class="marker ${m?'check':'radio'}"></div>${o}</div>`);
-        c.innerHTML+=h+"</div>";
-    });
-    document.querySelector('.question-card').classList.add('active');
-}
+      // Update option visuals
+      const q = questions[qIndex];
+      q.options.forEach((_, j) => {
+        const el = $(`opt-${qIndex}-${j}`);
+        if (!el) return;
+        el.classList.remove('is-selected');
+      });
 
-function sel(q,i,m,max) {
-    let u=userAnswers[q]||(m?[]:null);
-    if(m) { if(u.includes(i)) u=u.filter(x=>x!==i); else if(u.length<max) u.push(i); if(u.length===0) u=null; } else u=i;
-    userAnswers[q]=u;
-    for(let k=0; k<5; k++) { let e=document.getElementById(`opt-${q}-${k}`); if(e) e.classList.remove('selected'); }
-    if(m&&u) u.forEach(x=>document.getElementById(`opt-${q}-${x}`).classList.add('selected'));
-    else if(!m && u!==null) document.getElementById(`opt-${q}-${u}`).classList.add('selected');
-    let b=document.getElementById(`p-btn-${q}`); if(u!==null) b.classList.add('answered'); else b.classList.remove('answered');
-}
+      const val = answers[qIndex];
+      if (isMulti && val) {
+        val.forEach(idx => $(`opt-${qIndex}-${idx}`).classList.add('is-selected'));
+      } else if (!isMulti && val !== null) {
+        $(`opt-${qIndex}-${val}`).classList.add('is-selected');
+      }
 
-let cur=0; 
-function nav(d) { let n=cur+d; if(n>=0 && n<REQUIRED_Q) { document.getElementById(`q-${cur}`).classList.remove('active'); document.getElementById(`p-btn-${cur}`).classList.remove('active'); cur=n; document.getElementById(`q-${cur}`).classList.add('active'); document.getElementById(`p-btn-${cur}`).classList.add('active'); document.getElementById('q-indicator').textContent=`Question ${cur+1}/${REQUIRED_Q}`; if(cur===REQUIRED_Q-1){document.getElementById('next-btn').style.display='none';document.getElementById('finish-btn').style.display='block';}else{document.getElementById('next-btn').style.display='block';document.getElementById('finish-btn').style.display='none';} } }
-function genPal() { document.getElementById('palette-grid').innerHTML = quizQuestions.map((_,i)=>`<div class="p-btn" id="p-btn-${i}" onclick="nav(${i}-cur)">${i+1}</div>`).join(''); document.getElementById('p-btn-0').classList.add('active'); }
-function checkFinish(f=false) { if(!f && userAnswers.filter(a=>a===null).length>0) { alert("Il reste des questions vides."); return; } if(!f && !confirm("Envoyer la copie ?")) return; finish(); }
+      // Update palette
+      const pBtn = $(`p-${qIndex}`);
+      if (val !== null) pBtn.classList.add('is-answered');
+      else pBtn.classList.remove('is-answered');
 
-async function finish() {
-    localStorage.setItem("examen_ia_termine", "true");
-    clearInterval(timerInterval); document.documentElement.requestFullscreen().catch(e=>{});
-    document.getElementById('app-header').style.display='none'; document.getElementById('app-content').style.display='none'; document.getElementById('app-footer').style.display='none'; document.getElementById('cheat-overlay').style.display='none';
-    document.getElementById('result-screen').style.display='block';
+      updateProgress();
+    }
 
-    let score=0, catStats={}, details="", corrArea=document.getElementById('correction-area'); corrArea.innerHTML="";
-    quizQuestions.forEach((q,i)=>{
-        let u=userAnswers[i], ok=false;
-        if(!catStats[q.category]) catStats[q.category]={t:0, s:0}; catStats[q.category].t++;
-        if(q.type==='multi') { if(u && JSON.stringify(u.sort())===JSON.stringify(q.a.sort())) ok=true; } else { if(u===q.a) ok=true; }
-        if(ok) { score++; catStats[q.category].s++; }
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        const min = Math.floor(timeLeft / 60);
+        const sec = (timeLeft % 60).toString().padStart(2, '0');
+        const timerEl = $('timer');
+        timerEl.textContent = `${min}:${sec}`;
 
-        let uTxt = u!==null ? (q.type==='multi'?u.map(x=>q.options[x]).join(', '):q.options[u]) : "VIDE";
-        let cTxt = q.type==='multi'?q.a.map(x=>q.options[x]).join(', '):q.options[q.a];
-        
+        // Urgent mode under 2 minutes
+        if (timeLeft <= 120) timerEl.classList.add('is-urgent');
+
+        if (timeLeft <= 0) finish();
+      }, 1000);
+    }
+
+    function setupAntiCheat() {
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && examStarted && !cheatGuard) triggerCheat();
+      });
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement && examStarted && !cheatGuard && !$('result-screen').classList.contains('is-visible')) {
+          triggerCheat();
+        }
+      });
+    }
+
+    function triggerCheat() {
+      cheatCount++;
+      $('warn-count').textContent = cheatCount;
+      if (cheatCount >= CONFIG.MAX_CHEATS) {
+        clearInterval(timerInterval);
+        finish();
+      } else {
+        $('cheat-overlay').classList.add('is-visible');
+      }
+    }
+
+    function closeCheat() {
+      $('cheat-overlay').classList.remove('is-visible');
+      cheatGuard = true;
+      document.documentElement.requestFullscreen().then(() => {
+        cheatGuard = false;
+      }).catch(() => {
+        cheatGuard = false;
+      });
+    }
+
+    function checkFinish() {
+      const unanswered = answers.filter(a => a === null).length;
+      if (unanswered > 0) {
+        alert(`Vous devez répondre à toutes les questions avant de soumettre. Il reste ${unanswered} question(s) sans réponse.`);
+        // Navigate to the first unanswered question
+        const firstEmpty = answers.findIndex(a => a === null);
+        if (firstEmpty !== -1) goTo(firstEmpty);
+        return;
+      }
+      if (!confirm('Envoyer votre copie ?')) return;
+      finish();
+    }
+
+    async function finish() {
+      examStarted = false;
+      localStorage.setItem('examen_ia_termine', 'true');
+      clearInterval(timerInterval);
+      document.documentElement.requestFullscreen().catch(() => {});
+
+      // Hide app
+      $('app-header').classList.remove('is-visible');
+      $('main-layout').classList.remove('is-visible');
+      $('app-footer').classList.remove('is-visible');
+      $('cheat-overlay').classList.remove('is-visible');
+
+      // Show results
+      $('result-screen').classList.add('is-visible');
+
+      score = 0;
+      const catStats = {};
+      const corrArea = $('corrections-area');
+      corrArea.innerHTML = '';
+      let detailsText = '';
+
+      questions.forEach((q, i) => {
+        const userAnswer = answers[i];
+        let isCorrect = false;
+
+        if (!catStats[q.category]) catStats[q.category] = { total: 0, correct: 0 };
+        catStats[q.category].total++;
+
+        if (q.type === 'multi') {
+          isCorrect = userAnswer && JSON.stringify([...userAnswer].sort()) === JSON.stringify([...q.a].sort());
+        } else {
+          isCorrect = userAnswer === q.a;
+        }
+
+        if (isCorrect) { score++; catStats[q.category].correct++; }
+
+        const userText = userAnswer !== null
+          ? (q.type === 'multi' ? userAnswer.map(x => q.options[x]).join(', ') : q.options[userAnswer])
+          : 'Aucune réponse';
+        const correctText = q.type === 'multi'
+          ? q.a.map(x => q.options[x]).join(', ')
+          : q.options[q.a];
+
         corrArea.innerHTML += `
-        <div class="correction-item" style="border-left: 5px solid ${ok?'#16a34a':'#dc2626'};">
-            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
-                <strong>Question ${i+1}</strong> 
-                <span style="color:${ok?'green':'red'}; font-weight:bold;">${ok?'✅ CORRECT':'❌ INCORRECT'}</span>
+          <div class="correction-item ${isCorrect ? 'correction-item--correct' : 'correction-item--wrong'}">
+            <div class="correction-item__header">
+              <span class="correction-item__num">Question ${i + 1}</span>
+              <span class="correction-badge ${isCorrect ? 'correction-badge--correct' : 'correction-badge--wrong'}">
+                ${isCorrect ? 'Correct' : 'Incorrect'}
+              </span>
             </div>
-            <div style="margin-bottom:8px;">${q.q}</div>
-            <div style="font-size:0.9rem; background:#f8fafc; padding:10px; border-radius:5px;">
-                <div style="margin-bottom:5px;">👤 <strong>Votre réponse :</strong> <span style="color:${ok?'green':'red'}">${uTxt}</span></div>
-                ${!ok ? `<div>✅ <strong>Bonne réponse :</strong> <span style="color:green">${cTxt}</span></div>` : ''}
+            <p class="correction-item__question">${q.q}</p>
+            <div class="correction-answers">
+              <p><strong>Votre réponse :</strong> <span style="color:${isCorrect ? 'var(--success-600)' : 'var(--error-600)'}">${userText}</span></p>
+              ${!isCorrect ? `<p><strong>Bonne réponse :</strong> <span style="color:var(--success-600)">${correctText}</span></p>` : ''}
             </div>
-            <div style="margin-top:8px; padding:10px; background:#eff6ff; border-left:4px solid var(--primary); border-radius:4px; font-size:0.9rem; color:#1e3a8a;">
-                <strong>💡 Explication :</strong> ${q.e}
+            <div class="correction-explanation"><strong>Explication :</strong> ${q.e}</div>
+          </div>
+        `;
+
+        detailsText += `Q${i + 1} [${q.category}]: ${isCorrect ? 'OK' : 'ERR'} (${userText})\n`;
+      });
+
+      // Fill result header
+      const now = new Date().toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' });
+      const passed = score >= CONFIG.PASS_SCORE;
+
+      $('score-circle').textContent = `${score}/${CONFIG.TOTAL_QUESTIONS}`;
+      $('score-circle').classList.toggle('is-fail', !passed);
+      $('score-verdict').textContent = passed ? 'ADMIS' : 'ÉCHEC';
+      $('score-verdict').className = `score-verdict ${passed ? 'score-verdict--pass' : 'score-verdict--fail'}`;
+      $('res-name').textContent = student.name;
+      $('res-school').textContent = student.school;
+      $('res-major').textContent = student.major;
+      $('res-date').textContent = now;
+      $('res-cheats').textContent = cheatCount;
+      $('res-teacher').textContent = CONFIG.TEACHER;
+
+      // Render category stats
+      const statsGrid = $('stats-grid');
+      statsGrid.innerHTML = '';
+      for (const [cat, data] of Object.entries(catStats)) {
+        const pct = Math.round((data.correct / data.total) * 100);
+        const level = pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'low';
+        const pctColor = pct >= 80 ? 'var(--success-600)' : pct >= 50 ? 'var(--warning-600)' : 'var(--error-600)';
+        statsGrid.innerHTML += `
+          <div class="stat-card">
+            <div class="stat-card__header">
+              <span class="stat-card__label">${cat}</span>
+              <span class="stat-card__pct" style="color:${pctColor}">${pct}%</span>
             </div>
-        </div>`;
-        
-        details += `Q${i+1} [${q.category}]: ${ok?'OK':'ERR'} (Rep: ${uTxt})\n`;
-    });
+            <div class="stat-bar"><div class="stat-bar__fill stat-bar__fill--${level}" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }
 
-    currentScore = score;
-    let dt = new Date().toLocaleString('fr-FR', {dateStyle:'full', timeStyle:'short'});
-    
-    document.getElementById('final-score').textContent = `${score}/${REQUIRED_Q}`;
-    document.getElementById('final-decision').innerHTML = score>=PASS_SCORE ? "<span style='color:green'>ADMIS</span>" : "<span style='color:red'>ÉCHEC</span>";
-    document.getElementById('res-name').textContent = state.name; 
-    document.getElementById('res-school').textContent = state.school; 
-    document.getElementById('res-major').textContent = state.major; 
-    document.getElementById('res-date').textContent = dt; 
-    document.getElementById('res-cheats').textContent = cheatCount;
-    document.getElementById('res-teacher').textContent = TEACHER_NAME;
+      // Send results via Formspree
+      try {
+        const formData = new FormData();
+        formData.append('Sujet', `Resultat IA ${student.name} (${score}/${CONFIG.TOTAL_QUESTIONS})`);
+        formData.append('Examen', 'Initiation IA');
+        formData.append('Candidat', student.name);
+        formData.append('Ecole', student.school);
+        formData.append('Filiere', student.major);
+        formData.append('Score', `${score}/${CONFIG.TOTAL_QUESTIONS}`);
+        formData.append('Date', now);
+        formData.append('Triche', String(cheatCount));
+        formData.append('Details', detailsText);
 
-    let statsHTML=""; for(const [c,d] of Object.entries(catStats)) { let p=Math.round((d.s/d.t)*100); statsHTML+=`<div class="cat-stat-row"><div class="cat-label"><span>${c}</span><span>${p}%</span></div><div class="progress-bg"><div class="progress-fill" style="width:${p}%;background:${p>=80?'green':p>=50?'orange':'red'}"></div></div></div>`; }
-    document.getElementById('category-stats-container').innerHTML = statsHTML;
-
-    try {
-        await fetch("https://formspree.io/f/xkogdnag", { 
-            method:"POST", headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({ Sujet:`Resultat IA ${state.name} (${score}/${REQUIRED_Q})`, Examen:"Initiation IA", Candidat:state.name, Ecole:state.school, Score:`${score}/${REQUIRED_Q}`, Date:dt, Triche:cheatCount, Details:details })
+        const res = await fetch(CONFIG.FORMSPREE_URL, {
+          method: 'POST',
+          body: formData,
+          headers: { 'Accept': 'application/json' },
         });
-        document.getElementById('mail-status').textContent="Rapport envoyé."; document.getElementById('mail-status').style.color="green";
-    } catch(e) { document.getElementById('mail-status').textContent="Erreur envoi."; }
-}
-</script>
+
+        if (res.ok) {
+          $('mail-status').textContent = 'Rapport envoyé avec succès.';
+          $('mail-status').style.color = 'var(--success-600)';
+        } else {
+          throw new Error('HTTP ' + res.status);
+        }
+      } catch (err) {
+        console.warn('Formspree error:', err);
+        $('mail-status').textContent = 'Erreur lors de l\'envoi du rapport.';
+        $('mail-status').style.color = 'var(--error-600)';
+      }
+    }
+
+    function getQuestions() { return questions; }
+    function getAnswers()   { return answers; }
+    function getScore()     { return score; }
+    function getStudent()   { return student; }
+    function getCheatCount(){ return cheatCount; }
+
+    return { start, nav, goTo, select, checkFinish, closeCheat, getQuestions, getAnswers, getScore, getStudent, getCheatCount };
+  })();
+
+  // ---- AI COACH MODULE ----
+  const Coach = (() => {
+    async function generate() {
+      const btn = $('btn-ai-coach');
+      const content = $('ai-coach-content');
+      btn.disabled = true;
+      btn.textContent = 'Analyse en cours...';
+      $('ai-coach').classList.add('is-visible');
+
+      const questions = Exam.getQuestions();
+      const answers = Exam.getAnswers();
+      const score = Exam.getScore();
+      const student = Exam.getStudent();
+
+      const evaluation = questions.map((q, i) => {
+        const userAnswer = answers[i];
+        let ok = false;
+        if (q.type === 'multi') {
+          ok = userAnswer && JSON.stringify([...userAnswer].sort()) === JSON.stringify([...q.a].sort());
+        } else {
+          ok = userAnswer === q.a;
+        }
+        return `Q${i + 1} (${q.category}) : ${ok ? 'RÉUSSIE' : 'ERREUR'} — ${q.q}`;
+      }).join('\n');
+
+      const prompt = `
+Je suis l'étudiant ${student.name}. J'ai passé un examen d'initiation à l'IA.
+Mon score final est de ${score}/${CONFIG.TOTAL_QUESTIONS}.
+L'enseignant est ${CONFIG.TEACHER}.
+
+Voici ma performance question par question :
+${evaluation}
+
+TÂCHE :
+1. Fais une appréciation globale et chaleureuse de mon niveau, en soulignant mes points forts.
+2. Analyse mes erreurs et donne des pistes de révision ciblées.
+3. Reste constructif et structuré (utilise des listes). Agis comme un coach bienveillant.
+      `;
+
+      const reply = await API.call(prompt, `Tu es ${CONFIG.TEACHER}, un expert en pédagogie IA. Ton but est d'analyser la copie entière de l'étudiant.`);
+      const tutorLog = Tutor.getLog();
+      content.innerHTML = formatMarkdown(reply)
+        + '<br><br><strong>Historique Tuteur :</strong><br>'
+        + (tutorLog || '<em>Aucune question posée.</em>');
+      btn.style.display = 'none';
+    }
+
+    return { generate };
+  })();
+  </script>
 </body>
 </html>
